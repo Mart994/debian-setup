@@ -48,8 +48,3 @@ elif [ -n "${ZSH_VERSION:-}" ]; then
         zstyle ':completion:*:descriptions' format '%F{yellow}-- %d --%f'
     fi
 fi
-
-# =============================================================================
-# MENSAJE DE CARGA
-# =============================================================================
-[[ $- == *i* ]] && echo "✅ Opciones de Shell activadas"

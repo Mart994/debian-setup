@@ -62,8 +62,3 @@ if command -v wl-copy &>/dev/null; then
     alias clipcopy='wl-copy'
     alias clippaste='wl-paste'
 fi
-
-# -----------------------------------------------------------------------------
-# 4. MENSAJE DE CARGA
-# -----------------------------------------------------------------------------
-[[ $- == *i* ]] && echo "✅ Configuración KDE Plasma cargada (Golden Dog Linux)"

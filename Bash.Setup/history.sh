@@ -42,8 +42,3 @@ elif [ -n "${ZSH_VERSION:-}" ]; then
     # Comandos a ignorar en el historial
     export HISTORY_IGNORE="(ls|ll|la|lt|tree|cd|cd ..|pwd|exit|clear|c|h|history|bg|fg|..|...|....|~)"
 fi
-
-# =============================================================================
-# MENSAJE DE CARGA
-# =============================================================================
-[[ $- == *i* ]] && echo "✅ Historial configurado"

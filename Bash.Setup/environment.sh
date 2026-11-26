@@ -110,8 +110,3 @@ fi
 # 7. OPTIMIZACIONES DE SISTEMA Y HERRAMIENTAS (UV)
 # -----------------------------------------------------------------------------
 export UV_LINK_MODE="copy"
-
-# =============================================================================
-# MENSAJE DE CARGA
-# =============================================================================
-[[ $- == *i* ]] && echo "✅ Variables de entorno cargadas (Golden Dog Linux / KDE Wayland)"

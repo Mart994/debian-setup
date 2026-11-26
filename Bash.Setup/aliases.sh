@@ -189,8 +189,3 @@ alias pclean='podman system prune -af'
 # -----------------------------------------------------------------------------
 alias update-vscode='sudo apt-get update -qq && sudo apt-get install --only-upgrade -y code'
 alias update-claude='claude update'
-
-# -----------------------------------------------------------------------------
-# 12. MENSAJE DE CARGA
-# -----------------------------------------------------------------------------
-[[ $- == *i* ]] && echo "✅ Aliases cargados (Golden Dog Linux / KDE Plasma)"

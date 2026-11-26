@@ -41,5 +41,3 @@ alias ytlista-audio="yt-dlp -f 'ba' -x --audio-format mp3 --audio-quality 0 --co
 alias ytdl-subs="yt-dlp -f 'bestvideo[height<=1080]+bestaudio/best[height<=1080]' --merge-output-format mp4 $JS_RUNTIME --impersonate chrome --write-auto-subs --embed-subs --sub-langs 'es.*' --convert-subs srt --cookies-from-browser $YT_BROWSER --sleep-subtitles 15 --rm-cache-dir"
 
 unset JS_RUNTIME YT_BROWSER
-
-[[ $- == *i* ]] && echo "✅ Aliases de yt-dlp cargados"

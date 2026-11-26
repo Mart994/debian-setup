@@ -152,8 +152,3 @@ quadlet-logs() {
     local service="${1:-container}"
     journalctl --user -u "$service" -f -n 50
 }
-
-# =============================================================================
-# MENSAJE DE CARGA
-# =============================================================================
-[[ $- == *i* ]] && echo "✅ Funciones y atajos de Podman cargados (pps, pexec, Quadlets)"
