@@ -311,27 +311,22 @@ java *args:
 # =============================================================================
 
 # Todos los IDEs
-ides: antigravity antigravity-cli antigravity-ide opencode
+ides: vscode claude opencode
     @echo "✅ IDEs instalados."
 
 # Diagnóstico de todos los IDEs y herramientas de IA
 ides-status:
-    ./IDE/antigravity.sh --status
-    ./IDE/antigravity-cli.sh --status
-    ./IDE/antigravity-ide.sh --status
+    ./IDE/vscode.sh --status
+    ./IDE/claude.sh --status
     ./IDE/opencode.sh --status
 
-# Google Antigravity Desktop 2.0 (Completo)
-antigravity *args:
-    ./IDE/antigravity.sh {{args}}
+# Visual Studio Code (repositorio APT oficial de Microsoft)
+vscode *args:
+    ./IDE/vscode.sh {{args}}
 
-# Google Antigravity CLI
-antigravity-cli *args:
-    ./IDE/antigravity-cli.sh {{args}}
-
-# Google Antigravity IDE Engine
-antigravity-ide *args:
-    ./IDE/antigravity-ide.sh {{args}}
+# Claude Code (instalador nativo oficial, sin sudo)
+claude *args:
+    ./IDE/claude.sh {{args}}
 
 # OpenCode AI CLI/Editor
 opencode *args:

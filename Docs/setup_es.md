@@ -71,7 +71,7 @@ Muestra información estética del hardware y sistema (`ff` o `fastfetch`). Sopo
 - **Paquetes KDE Gear**: Instala utilidades oficiales (`dolphin`, `kate`, `spectacle`, `kcalc`, `ark`, `gwenview`, `okular`, `plasma-systemmonitor`, `kio-extras`, `dolphin-plugins`, `ffmpegthumbs`, `wl-clipboard`).
 - **Dolphin Optimizado**: Vista detallada por defecto con previsualización de miniaturas multimedia (vídeo, audio, imágenes, fuentes).
 - **Atajo Global `Ctrl+Alt+T`**: Lanza directamente tu terminal preferida (`kitty` o `konsole`).
-- **Dolphin ServiceMenus**: Menú contextual con accesos directos para abrir carpetas en **Kitty**, **Google Antigravity** y **Antigravity IDE**.
+- **Dolphin ServiceMenus**: Menú contextual con accesos directos para abrir carpetas en **Kitty** y **VS Code**.
 
 ---
 

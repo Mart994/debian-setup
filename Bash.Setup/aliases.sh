@@ -187,8 +187,8 @@ alias pclean='podman system prune -af'
 # -----------------------------------------------------------------------------
 # 11. IDEs Y HERRAMIENTAS DE DESARROLLO
 # -----------------------------------------------------------------------------
-alias update-antigravity='sudo "$UPDATE_ANTIGRAVITY_PATH"'
-alias update-antigravity-ide='sudo "$UPDATE_ANTIGRAVITY_IDE_PATH"'
+alias update-vscode='sudo apt-get update -qq && sudo apt-get install --only-upgrade -y code'
+alias update-claude='claude update'
 
 # -----------------------------------------------------------------------------
 # 12. MENSAJE DE CARGA

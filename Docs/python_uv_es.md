@@ -88,7 +88,7 @@ uv remove requests
 ```
 
 ### 4. Flujo clásico de activación (Opcional)
-Si tus herramientas o tu editor (VS Code, Neovim, Antigravity) prefieren la activación manual tradicional del `.venv`:
+Si tus herramientas o tu editor (VS Code, Neovim) prefieren la activación manual tradicional del `.venv`:
 ```bash
 source .venv/bin/activate
 

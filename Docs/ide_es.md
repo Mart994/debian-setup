@@ -14,67 +14,48 @@ Esta guía explica de forma sencilla qué instala y cómo se usa cada script de 
 
 ---
 
-## 1. Google Antigravity Desktop 2.0 (`IDE/antigravity.sh`)
+## 1. Visual Studio Code (`IDE/vscode.sh`)
 
-Instala la aplicación de escritorio oficial **Google Antigravity Desktop 2.0** en `/opt/antigravity` con acceso directo en el menú de aplicaciones y comando `antigravity` en `/usr/local/bin/antigravity`:
+Instala **Visual Studio Code** desde el repositorio APT oficial de Microsoft, así se actualiza junto con el resto del sistema (`sudo apt upgrade`):
 
 * **Qué hace por debajo**:
-  - Comprueba e instala las librerías gráficas necesarias (compatibles con Debian 13 `t64`).
-  - Descarga e instala el paquete oficial de forma atómica con copia de seguridad y rollback automático mediante el ayudante `/usr/local/bin/update-antigravity`.
-  - Configura `chrome-sandbox` con permisos `4755`, extrae el icono 512x512 nativo, crea el lanzador Wayland (`--ozone-platform-hint=auto --enable-features=WaylandWindowDecorations`) y añade el menú contextual de Dolphin en `/usr/share/kio/servicemenus/open-in-antigravity.desktop` (con respaldo en `~/.local/share/kio/servicemenus/`).
-  - Detecta si existe una instalación heredada por APT que pueda causar conflicto.
+  - Descarga la clave de Microsoft a `/usr/share/keyrings/microsoft.gpg` y crea el repositorio en formato deb822 en `/etc/apt/sources.list.d/vscode.sources` (las mismas rutas que la documentación oficial, para que el paquete no duplique el repositorio).
+  - Instala el paquete `code`.
+  - Con `just kde-setup` se añade el menú contextual de Dolphin *"Abrir con VS Code"*.
 
 * **Comandos disponibles**:
   ```bash
-  just antigravity                  # Instala o actualiza Antigravity Desktop
-  ./IDE/antigravity.sh --status     # Diagnóstico rápido sin sudo (-s)
-  ./IDE/antigravity.sh --check      # Comprueba si hay nueva versión (0 = al día, 1 = actualización) (-c)
-  ./IDE/antigravity.sh --force      # Fuerza la reinstalación aunque esté actualizado (-f)
-  ./IDE/antigravity.sh --url <URL>  # Instala desde una URL personalizada
-  ./IDE/antigravity.sh --uninstall  # Desinstala la aplicación y sus enlaces
-  ./IDE/antigravity.sh --help       # Muestra la ayuda (-h)
+  just vscode                   # Instala VS Code (idempotente)
+  ./IDE/vscode.sh --status      # Versión instalada y estado del repositorio (-s)
+  ./IDE/vscode.sh --update      # Actualiza a la última versión (-u)
+  ./IDE/vscode.sh --uninstall   # Desinstala VS Code y su repositorio, conserva ~/.config/Code (-r)
+  ./IDE/vscode.sh --help        # Muestra la ayuda (-h)
   ```
 
 ---
 
-## 2. Google Antigravity CLI (`IDE/antigravity-cli.sh`)
+## 2. Claude Code (`IDE/claude.sh`)
 
-Instala la herramienta de terminal **`agy`** sin necesidad de permisos de administrador (*100% rootless*) en `~/.local/bin/agy`:
+Instala el asistente de programación en terminal **Claude Code** con el instalador nativo oficial, sin permisos de administrador, en `~/.local/bin/claude`:
 
 * **Qué hace por debajo**:
-  - Consulta el manifiesto oficial y descarga la nueva versión solo si estás desactualizado (con respaldo al instalador oficial `https://antigravity.google/cli/install.sh`).
-  - Crea el enlace de actualización `~/.local/bin/update-antigravity-cli`.
-  - Añade `~/.local/bin` automáticamente a tu sesión gráfica y terminal mediante `~/.config/environment.d/10-antigravity-cli.conf`, `~/.bashrc.d/antigravity-cli.sh` y `~/.zshrc.d/antigravity-cli.zsh` (si usas Zsh).
+  - Descarga `https://claude.ai/install.sh` a un archivo temporal y lo ejecuta como tu usuario (nunca como root, aunque lances el script con `sudo`).
+  - Claude Code se actualiza solo en segundo plano; `--update` fuerza la actualización con `claude update`.
+  - Avisa si hay otra instalación en el `PATH` (por ejemplo, una antigua de npm).
 
 * **Comandos disponibles**:
   ```bash
-  just antigravity-cli                  # Instala o actualiza agy CLI
-  ./IDE/antigravity-cli.sh --status     # Verifica versión local y remota (-s)
-  ./IDE/antigravity-cli.sh --check      # Comprueba actualizaciones (-c: 0 al día, 1 disponible, 2 error)
-  ./IDE/antigravity-cli.sh --update     # Actualiza a la última versión (-u)
-  ./IDE/antigravity-cli.sh --force      # Fuerza la reinstalación (-f)
-  ./IDE/antigravity-cli.sh --url <URL>  # Instala desde una URL específica
-  ./IDE/antigravity-cli.sh --uninstall  # Elimina agy y su integración de shell
-  ./IDE/antigravity-cli.sh --help       # Muestra la ayuda (-h)
+  just claude                   # Instala Claude Code (idempotente)
+  ./IDE/claude.sh --force latest  # Reinstala desde un canal (stable, latest) o versión concreta (-f)
+  ./IDE/claude.sh --status      # Versión, binario y estado del PATH (-s)
+  ./IDE/claude.sh --update      # Actualiza a la última versión (-u)
+  ./IDE/claude.sh --uninstall   # Elimina el binario, conserva ~/.claude (-r)
+  ./IDE/claude.sh --help        # Muestra la ayuda (-h)
   ```
 
 ---
 
-## 3. Google Antigravity IDE (`IDE/antigravity-ide.sh`)
-
-Instala el editor **Google Antigravity IDE** en `/opt/antigravity-ide` junto con su actualizador `/usr/local/bin/update-antigravity-ide`, lanzador Wayland y menú contextual en Dolphin (`/usr/share/kio/servicemenus/open-in-antigravity-ide.desktop` -> *"Abrir con Antigravity IDE"*):
-
-```bash
-just antigravity-ide                  # Instala o actualiza Antigravity IDE
-./IDE/antigravity-ide.sh --status     # Muestra el estado de la instalación (-s o status)
-./IDE/antigravity-ide.sh --url <URL>  # Instala desde un tarball oficial específico
-./IDE/antigravity-ide.sh --uninstall  # Desinstala Antigravity IDE
-./IDE/antigravity-ide.sh --help       # Muestra la ayuda (-h o help)
-```
-
----
-
-## 4. OpenCode AI CLI (`IDE/opencode.sh`)
+## 3. OpenCode AI CLI (`IDE/opencode.sh`)
 
 Instala y gestiona el asistente de programación en terminal **OpenCode AI** dentro de tu usuario usando **Mise** (un gestor moderno de herramientas):
 
@@ -97,9 +78,9 @@ Instala y gestiona el asistente de programación en terminal **OpenCode AI** den
 
 ---
 
-## 5. Instalación Conjunta y Diagnóstico
+## 4. Instalación Conjunta y Diagnóstico
 
 ```bash
-just ides         # Instala Antigravity Desktop, CLI, IDE y OpenCode de una vez
-just ides-status  # Comprueba el estado de las 4 herramientas
+just ides         # Instala VS Code, Claude Code y OpenCode de una vez
+just ides-status  # Comprueba el estado de las 3 herramientas
 ```

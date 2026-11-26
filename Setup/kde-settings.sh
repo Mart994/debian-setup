@@ -79,7 +79,7 @@ Acciones que realiza este script (sin tocar temas ni apariencia):
                        Gwenview, Ark, kio-extras, dolphin-plugins, ffmpegthumbs, wl-clipboard).
   • Productividad:     Dolphin en modo detallado con vista previa de miniaturas multimedia.
   • Terminal & Atajos: Configura la terminal preferida (Kitty/Konsole) y Ctrl+Alt+T.
-  • Menú contextual:   Acciones de clic derecho en Dolphin (Abrir en Kitty, Antigravity, IDE).
+  • Menú contextual:   Acciones de clic derecho en Dolphin (Abrir en Kitty, VS Code).
 EOF
 }
 
@@ -96,7 +96,7 @@ show_status() {
     echo "-----------------------------------------------------------------"
     echo "• Terminal configurada:   $terminal"
     echo "• Atajo KDE (Ctrl+Alt+T): $(if grep -qi "Ctrl+Alt+T" "$USER_HOME/.config/kglobalshortcutsrc" 2>/dev/null; then echo "✅ Configurado"; else echo "❌ No configurado"; fi)"
-    echo "• Servicemenus Dolphin:   $(if [ -f "$USER_HOME/.local/share/kio/servicemenus/open-in-kitty.desktop" ]; then echo "✅ Kitty / Antigravity instalados"; else echo "❌ No instalados"; fi)"
+    echo "• Servicemenus Dolphin:   $(if [ -f "$USER_HOME/.local/share/kio/servicemenus/open-in-kitty.desktop" ]; then echo "✅ Kitty / VS Code instalados"; else echo "❌ No instalados"; fi)"
     echo "• Apariencia Golden Dog:  ✅ Intacta (no modificada por este script)"
     echo "================================================================="
 }
@@ -170,36 +170,23 @@ Icon=kitty
 Exec=kitty --directory "%f"
 EOF
 
-cat <<'EOF' | run_as_user tee "$SERVICEMENUS_DIR/open-in-antigravity.desktop" > /dev/null
+# Eliminar servicemenus heredados de Antigravity
+run_as_user rm -f "$SERVICEMENUS_DIR/open-in-antigravity.desktop" "$SERVICEMENUS_DIR/open-in-antigravity-ide.desktop"
+
+cat <<'EOF' | run_as_user tee "$SERVICEMENUS_DIR/open-in-vscode.desktop" > /dev/null
 [Desktop Entry]
 Type=Service
 ServiceTypes=KonqPopupMenu/Plugin
 MimeType=inode/directory;
-Actions=openInAntigravity;
+Actions=openInVSCode;
 X-KDE-Priority=TopLevel
 
-[Desktop Action openInAntigravity]
-Name=Abrir con Antigravity
-Name[es]=Abrir con Antigravity
-Name[en]=Open in Antigravity
-Icon=antigravity
-Exec=antigravity "%f"
-EOF
-
-cat <<'EOF' | run_as_user tee "$SERVICEMENUS_DIR/open-in-antigravity-ide.desktop" > /dev/null
-[Desktop Entry]
-Type=Service
-ServiceTypes=KonqPopupMenu/Plugin
-MimeType=inode/directory;
-Actions=openInAntigravityIde;
-X-KDE-Priority=TopLevel
-
-[Desktop Action openInAntigravityIde]
-Name=Abrir con Antigravity IDE
-Name[es]=Abrir con Antigravity IDE
-Name[en]=Open in Antigravity IDE
-Icon=antigravity-ide
-Exec=antigravity-ide "%f"
+[Desktop Action openInVSCode]
+Name=Abrir con VS Code
+Name[es]=Abrir con VS Code
+Name[en]=Open in VS Code
+Icon=vscode
+Exec=code "%f"
 EOF
 
 run_as_user chmod +x "$SERVICEMENUS_DIR"/*.desktop 2>/dev/null || true
@@ -209,5 +196,5 @@ echo "✅ Optimización funcional de KDE Plasma 6 completada."
 echo "   • Apariencia de Golden Dog Linux preservada al 100%."
 echo "   • Dolphin optimizado en modo detalles con miniaturas multimedia."
 echo "   • Atajo global Ctrl+Alt+T para $PREFERRED_TERM configurado."
-echo "   • Acciones de clic derecho en Dolphin (Kitty, Antigravity) listas."
+echo "   • Acciones de clic derecho en Dolphin (Kitty, VS Code) listas."
 echo "================================================================="

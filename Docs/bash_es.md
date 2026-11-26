@@ -33,7 +33,7 @@ Configura el entorno base para la terminal y las aplicaciones gráficas en KDE P
   - Activa `mise` (`mise activate bash/zsh --shims`).
   - `DOCKER_HOST` apuntando al socket rootless de Podman si está activo.
   - `LIBVIRT_DEFAULT_URI="qemu:///system"` para máquinas virtuales KVM.
-  - `GPG_TTY`, `UV_LINK_MODE="copy"` (para Python `uv`), y rutas de actualización de Antigravity (`UPDATE_ANTIGRAVITY_PATH`, `UPDATE_ANTIGRAVITY_IDE_PATH`).
+  - `GPG_TTY`, `UV_LINK_MODE="copy"` (para Python `uv`).
 
 ---
 
@@ -62,7 +62,7 @@ Configura el entorno base para la terminal y las aplicaciones gráficas en KDE P
   - `check-kernel` / `kernel-check` (función `check-kernel-update` que consulta `kernel.org`), `cpu-info`, `gpu-info`, `ram-info`, `disk-info`.
   - Máquinas virtuales (`virsh`): `vms`, `vmstart`, `vmstop`, `vminfo`, `vmconsole`.
   - Podman: `pc` (`podman-compose`), `ppsa`, `pimg`, `pods`, `podsa`, `pclean` (`podman system prune -af`).
-  - Shell e IDEs: `reload`, `edit-bashrc`, `edit-zshrc`, `edit-shell`, `edit-aliases`, `update-antigravity`, `update-antigravity-ide`.
+  - Shell e IDEs: `reload`, `edit-bashrc`, `edit-zshrc`, `edit-shell`, `edit-aliases`, `update-vscode`, `update-claude`.
 
 ---
 

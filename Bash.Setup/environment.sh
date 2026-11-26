@@ -42,7 +42,7 @@ export QT_AUTO_SCREEN_SCALE_FACTOR=1
 # Firefox en modo Wayland nativo
 export MOZ_ENABLE_WAYLAND=1
 
-# Forzar Wayland nativo en aplicaciones Electron (VS Code, Antigravity, Discord, Obsidian)
+# Forzar Wayland nativo en aplicaciones Electron (VS Code, Discord, Obsidian)
 export ELECTRON_OZONE_PLATFORM_HINT="auto"
 
 # -----------------------------------------------------------------------------
@@ -94,10 +94,6 @@ export LIBVIRT_DEFAULT_URI="qemu:///system"
 if tty -s; then
     export GPG_TTY="$(tty)"
 fi
-
-# Rutas de actualización para Antigravity
-export UPDATE_ANTIGRAVITY_PATH="/usr/local/bin/update-antigravity"
-export UPDATE_ANTIGRAVITY_IDE_PATH="/usr/local/bin/update-antigravity-ide"
 
 # -----------------------------------------------------------------------------
 # 6. ACTIVACIÓN AUTOMÁTICA DE MISE

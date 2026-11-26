@@ -135,7 +135,7 @@ just flatpak-status      # Muestra qué aplicaciones Flatpak tienes instaladas
 
 ### ⌨️ En el Escritorio KDE Plasma (con `just kde-setup` / `just kitty`)
 * **`Ctrl + Alt + T`**: Abre la terminal instantáneamente desde cualquier lugar.
-* **Clic derecho en cualquier carpeta (Dolphin)**: Verás nuevas opciones como **"Abrir en Kitty"** o **"Abrir con Antigravity"** para abrir la terminal o tu editor directamente en esa carpeta.
+* **Clic derecho en cualquier carpeta (Dolphin)**: Verás nuevas opciones como **"Abrir en Kitty"** o **"Abrir con VS Code"** para abrir la terminal o tu editor directamente en esa carpeta.
 
 ### 🌐 Panel de Control Web (Cockpit)
 Golden Dog Linux incluye **Cockpit**, un panel visual que puedes abrir en tu navegador web para ver gráficos de memoria, discos, actualizaciones, contenedores y máquinas virtuales:
