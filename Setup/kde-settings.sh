@@ -79,7 +79,7 @@ Acciones que realiza este script (sin tocar temas ni apariencia):
                        Gwenview, Ark, kio-extras, dolphin-plugins, ffmpegthumbs, wl-clipboard).
   • Productividad:     Dolphin en modo detallado con vista previa de miniaturas multimedia.
   • Terminal & Atajos: Configura la terminal preferida (Kitty/Konsole) y Ctrl+Alt+T.
-  • Menú contextual:   Acciones de clic derecho en Dolphin (Abrir en Kitty, VS Code).
+  • Menú contextual:   Acciones de clic derecho en Dolphin (Abrir en Kitty, VS Code, Zed).
 EOF
 }
 
@@ -96,7 +96,7 @@ show_status() {
     echo "-----------------------------------------------------------------"
     echo "• Terminal configurada:   $terminal"
     echo "• Atajo KDE (Ctrl+Alt+T): $(if grep -qi "Ctrl+Alt+T" "$USER_HOME/.config/kglobalshortcutsrc" 2>/dev/null; then echo "✅ Configurado"; else echo "❌ No configurado"; fi)"
-    echo "• Servicemenus Dolphin:   $(if [ -f "$USER_HOME/.local/share/kio/servicemenus/open-in-kitty.desktop" ]; then echo "✅ Kitty / VS Code instalados"; else echo "❌ No instalados"; fi)"
+    echo "• Servicemenus Dolphin:   $(if [ -f "$USER_HOME/.local/share/kio/servicemenus/open-in-kitty.desktop" ]; then echo "✅ Kitty / VS Code / Zed instalados"; else echo "❌ No instalados"; fi)"
     echo "• Apariencia Golden Dog:  ✅ Intacta (no modificada por este script)"
     echo "================================================================="
 }
@@ -189,6 +189,22 @@ Icon=vscode
 Exec=code "%f"
 EOF
 
+cat <<EOF | run_as_user tee "$SERVICEMENUS_DIR/open-in-zed.desktop" > /dev/null
+[Desktop Entry]
+Type=Service
+ServiceTypes=KonqPopupMenu/Plugin
+MimeType=inode/directory;
+Actions=openInZed;
+X-KDE-Priority=TopLevel
+
+[Desktop Action openInZed]
+Name=Abrir con Zed
+Name[es]=Abrir con Zed
+Name[en]=Open in Zed
+Icon=$USER_HOME/.local/zed.app/share/icons/hicolor/512x512/apps/zed.png
+Exec=$USER_HOME/.local/bin/zed %f
+EOF
+
 run_as_user chmod +x "$SERVICEMENUS_DIR"/*.desktop 2>/dev/null || true
 
 echo "================================================================="
@@ -196,5 +212,5 @@ echo "✅ Optimización funcional de KDE Plasma 6 completada."
 echo "   • Apariencia de Golden Dog Linux preservada al 100%."
 echo "   • Dolphin optimizado en modo detalles con miniaturas multimedia."
 echo "   • Atajo global Ctrl+Alt+T para $PREFERRED_TERM configurado."
-echo "   • Acciones de clic derecho en Dolphin (Kitty, VS Code) listas."
+echo "   • Acciones de clic derecho en Dolphin (Kitty, VS Code, Zed) listas."
 echo "================================================================="

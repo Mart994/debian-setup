@@ -34,7 +34,30 @@ Instala **Visual Studio Code** desde el repositorio APT oficial de Microsoft, as
 
 ---
 
-## 2. Claude Code (`IDE/claude.sh`)
+## 2. Zed (`IDE/zed.sh`)
+
+Instala el editor **Zed** con el instalador oficial (`curl -f https://zed.dev/install.sh | sh`), sin permisos de administrador, en `~/.local/zed.app` con el comando `~/.local/bin/zed`:
+
+* **Qué hace por debajo**:
+  - Ejecuta los comandos tal cual los publica la [documentación oficial](https://zed.dev/docs/linux); el propio instalador crea el acceso directo en el menú de aplicaciones.
+  - Zed se actualiza solo desde la aplicación.
+  - La desinstalación usa `zed --uninstall`, que pregunta si conservar tus preferencias.
+  - Con `just kde-setup` se añade el menú contextual de Dolphin *"Abrir con Zed"*.
+  - Requiere una GPU con soporte Vulkan (comprobable con `vkcube` del paquete `vulkan-tools`).
+
+* **Comandos disponibles**:
+  ```bash
+  just zed                    # Instala Zed estable (idempotente)
+  ./IDE/zed.sh --preview      # Instala el canal Preview (-p)
+  ./IDE/zed.sh --force        # Reinstala Zed estable (-f)
+  ./IDE/zed.sh --status       # Versión, rutas e integración con el escritorio (-s)
+  ./IDE/zed.sh --uninstall    # Desinstala con 'zed --uninstall' (-r)
+  ./IDE/zed.sh --help         # Muestra la ayuda (-h)
+  ```
+
+---
+
+## 3. Claude Code (`IDE/claude.sh`)
 
 Instala el asistente de programación en terminal **Claude Code** con el instalador nativo oficial, sin permisos de administrador, en `~/.local/bin/claude`:
 
@@ -55,7 +78,7 @@ Instala el asistente de programación en terminal **Claude Code** con el instala
 
 ---
 
-## 3. OpenCode AI CLI (`IDE/opencode.sh`)
+## 4. OpenCode AI CLI (`IDE/opencode.sh`)
 
 Instala y gestiona el asistente de programación en terminal **OpenCode AI** dentro de tu usuario usando **Mise** (un gestor moderno de herramientas):
 
@@ -78,9 +101,9 @@ Instala y gestiona el asistente de programación en terminal **OpenCode AI** den
 
 ---
 
-## 4. Instalación Conjunta y Diagnóstico
+## 5. Instalación Conjunta y Diagnóstico
 
 ```bash
-just ides         # Instala VS Code, Claude Code y OpenCode de una vez
-just ides-status  # Comprueba el estado de las 3 herramientas
+just ides         # Instala VS Code, Zed, Claude Code y OpenCode de una vez
+just ides-status  # Comprueba el estado de las 4 herramientas
 ```

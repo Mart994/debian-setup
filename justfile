@@ -311,18 +311,23 @@ java *args:
 # =============================================================================
 
 # Todos los IDEs
-ides: vscode claude opencode
+ides: vscode zed claude opencode
     @echo "✅ IDEs instalados."
 
 # Diagnóstico de todos los IDEs y herramientas de IA
 ides-status:
     ./IDE/vscode.sh --status
+    ./IDE/zed.sh --status
     ./IDE/claude.sh --status
     ./IDE/opencode.sh --status
 
 # Visual Studio Code (repositorio APT oficial de Microsoft)
 vscode *args:
     ./IDE/vscode.sh {{args}}
+
+# Zed (instalador oficial, sin sudo)
+zed *args:
+    ./IDE/zed.sh {{args}}
 
 # Claude Code (instalador nativo oficial, sin sudo)
 claude *args:

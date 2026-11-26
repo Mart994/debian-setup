@@ -66,7 +66,7 @@ Puedes instalar todo de golpe con `just setup-all` o ejecutar **solo la pieza qu
 | `just fastfetch`      | Configura el resumen visual del sistema (**Fastfetch** — escribe `ff` en la terminal para verlo).                                                                              | `just fastfetch-status`                 |
 | `just languages`      | _(Para desarrolladores)_ Instala **Mise**, **Node.js LTS**, **Python + uv**, **Rust** y **OpenJDK 21**.                                                                        | `just languages-status`                 |
 | `just git-setup`      | _(Para desarrolladores)_ Instala y configura **Git**, **Git-Delta**, **Lazygit** y **GitHub CLI (`gh`)**.                                                                      | `just git-status`                       |
-| `just ides`           | _(Para desarrolladores)_ Instala **Visual Studio Code**, **Claude Code** y **OpenCode AI**.                                                                                    | `just ides-status`                      |
+| `just ides`           | _(Para desarrolladores)_ Instala **Visual Studio Code**, **Zed**, **Claude Code** y **OpenCode AI**.                                                                           | `just ides-status`                      |
 | `just podman-setup`   | _(Para desarrolladores)_ Configura contenedores **Podman Rootless** y servicios **Quadlets** de systemd.                                                                       | `just podman-status`                    |
 | `just virtualization` | _(Avanzado)_ Configura máquinas virtuales **KVM/QEMU** con **Virt-Manager** y **Cockpit Machines**.                                                                            | `just virtualization-status`            |
 
@@ -82,7 +82,7 @@ Toda la documentación está disponible en español e inglés dentro de la carpe
 4. 📦 **[Aplicaciones de Escritorio (Flatpak / Flathub)](./Docs/apps_es.md)**
 5. 🐚 **[Terminal, Atajos y Funciones (`Bash.Setup`)](./Docs/bash_es.md)**
 6. 🐙 **[Control de Versiones (Git, Delta, Lazygit, GitHub CLI)](./Docs/git_es.md)**
-7. 💻 **[Entornos de Desarrollo e IA (VS Code, Claude Code y OpenCode)](./Docs/ide_es.md)**
+7. 💻 **[Entornos de Desarrollo e IA (VS Code, Zed, Claude Code y OpenCode)](./Docs/ide_es.md)**
 8. 🐍 **[Lenguajes de Programación (Mise, Node, Python, Rust, Java)](./Docs/languages_es.md)**
 9. 🧪 **[Guía Práctica de Proyectos Python con `uv` (`py-project`)](./Docs/python_uv_es.md)**
 10. 🐳 **[Contenedores Podman Rootless y Quadlets](./Docs/podman_es.md)**
@@ -95,6 +95,6 @@ Toda la documentación está disponible en español e inglés dentro de la carpe
 - **[`Setup/`](./Setup/)**: Scripts independientes de sistema, hardware (`amd-setup.sh`, `intel-setup.sh`), escritorio (`kde-settings.sh`, `kitty.sh`, `fastfetch.sh`, `fonts.sh`), shell (`shell.sh`, `zsh-setup.sh`, `starship.sh`), navegadores (`chrome.sh`, `firefox.sh`), multimedia (`multimedia.sh`, `flatpak.sh`, `yt-dlp-setup.sh`), rendimiento (`debian-tuning.sh`, `zram-setup.sh`) y seguridad/administración (`seguridad.sh`, `cockpit.sh`).
 - **[`Bash.Setup/`](./Bash.Setup/)**: Configuración modular para **Bash** (`~/.bashrc.d`) y **Zsh** (`~/.zshrc.d`) con atajos útiles (`aliases.sh`, `functions.sh`, `kde_settings.sh`, `podman-functions.sh`, `rclone_aliases.sh`, `yt-dlp_aliases.sh`).
 - **[`ProgrammingLanguages/`](./ProgrammingLanguages/)**: Gestión limpia de runtimes con `mise.sh`, proyectos Python aislados con `uv` (`python.sh`, `python-uv-init.sh`), `nodejs.sh`, `rust.sh` (con `mold` y `sccache`) y `java.sh` (OpenJDK 21 + Maven/Gradle).
-- **[`IDE/`](./IDE/)**: Instaladores y actualizadores para `git.sh`, `vscode.sh`, `claude.sh` y `opencode.sh`.
+- **[`IDE/`](./IDE/)**: Instaladores y actualizadores para `git.sh`, `vscode.sh`, `zed.sh`, `claude.sh` y `opencode.sh`.
 - **[`Podman/`](./Podman/)**: Ecosistema de contenedores rootless con Quadlets de systemd, plantillas de proyectos y el asistente `podman-utils`.
 - **[`Virtualizacion/`](./Virtualizacion/)**: Aprovisionamiento de KVM/QEMU, Libvirt, aceleración 3D VirGL, Polkit sin contraseña e integración con Cockpit y UFW.
