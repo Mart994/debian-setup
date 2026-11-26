@@ -1,10 +1,10 @@
 #!/bin/bash
 # ==============================================================================
-# python.sh - Verificación de Python Nativo (Debian) y Gestor 'uv' vía Mise
+# python.sh - Verificación de Python Nativo (Debian) y Gestor 'uv' (instalador oficial)
 # Debian Workstation (KDE Plasma 6 + Wayland / Systemd User Environment)
 # ==============================================================================
 # Principio de Diseño:
-# - Python NO se instala de forma global a través de gestores de versiones (Mise/Pyenv)
+# - Python NO se instala de forma global a través de gestores de versiones (Pyenv, etc.)
 #   para garantizar la integridad absoluta de las herramientas del sistema Debian
 #   (UFW, APT, systemd, CUPS, KDE Plasma 6).
 # - Se valida que el sistema tenga instalado y saludable el Python nativo de Debian.
@@ -40,7 +40,7 @@ fi
 export UV_LINK_MODE="copy"
 export PYTHONUNBUFFERED=1
 
-export PATH="$USER_HOME/.local/bin:$USER_HOME/.local/share/mise/shims:/usr/bin:$PATH"
+export PATH="$USER_HOME/.local/bin:/usr/bin:$PATH"
 
 run_as_user() {
     local runtime_dir="${XDG_RUNTIME_DIR:-/run/user/$REAL_UID}"
@@ -50,12 +50,12 @@ run_as_user() {
             UV_LINK_MODE="copy" PYTHONUNBUFFERED=1 \
             XDG_RUNTIME_DIR="$runtime_dir" \
             DBUS_SESSION_BUS_ADDRESS="$dbus_addr" \
-            PATH="$USER_HOME/.local/bin:$USER_HOME/.local/share/mise/shims:/usr/bin:/bin" "$@"
+            PATH="$USER_HOME/.local/bin:/usr/bin:/bin" "$@"
     else
         env UV_LINK_MODE="copy" PYTHONUNBUFFERED=1 \
             XDG_RUNTIME_DIR="$runtime_dir" \
             DBUS_SESSION_BUS_ADDRESS="$dbus_addr" \
-            PATH="$USER_HOME/.local/bin:$USER_HOME/.local/share/mise/shims:$PATH" "$@"
+            PATH="$USER_HOME/.local/bin:$PATH" "$@"
     fi
 }
 
@@ -68,8 +68,8 @@ show_help() {
 
 Filosofía:
   • El sistema operativo utiliza el Python nativo de Debian (/usr/bin/python3).
-  • Python NO se instala globalmente en Mise para no romper herramientas de sistema
-    (UFW, APT, KDE Plasma 6) y respetar PEP 668 (EXTERNALLY-MANAGED).
+  • Python NO se instala globalmente con gestores de versiones para no romper
+    herramientas de sistema (UFW, APT, KDE Plasma 6) y respetar PEP 668.
   • Los proyectos que necesiten versiones específicas de Python se gestionan
     de forma aislada mediante 'uv' (ej: 'uv init', 'uv venv --python 3.12').
 
@@ -77,11 +77,11 @@ Uso:
   $0 [OPCIÓN]
 
 Opciones:
-  (sin argumentos)    Verifica el Python nativo del sistema, asegura 'uv' en Mise,
-                      desactiva shims globales conflictivos y genera autocompletados.
+  (sin argumentos)    Verifica el Python nativo del sistema, instala 'uv' en ~/.local/bin
+                      con el instalador oficial y genera autocompletados.
   --status, -s        Muestra el diagnóstico del Python nativo de Debian, módulos
-                      (venv, pip), gestor 'uv' y aislamiento de Mise.
-  --update, -u        Actualiza 'uv' a la última versión disponible en Mise.
+                      (venv, pip) y gestor 'uv'.
+  --update, -u        Actualiza 'uv' a la última versión ('uv self update').
   --help, -h          Muestra este mensaje de ayuda.
 
 Herramientas per-project:
@@ -95,7 +95,7 @@ show_status() {
     echo "🔍 ESTADO DEL ENTORNO PYTHON (NATIVO DEBIAN + GESTOR UV)"
     echo "================================================================="
 
-    local py_bin py_ver py_pkg venv_status pip_status mise_py uv_status uvx_status
+    local py_bin py_ver py_pkg venv_status pip_status uv_status uvx_status
 
     py_bin=$(which python3 2>/dev/null || echo "No encontrado")
     py_ver=$(python3 --version 2>/dev/null || echo "No disponible")
@@ -115,13 +115,7 @@ show_status() {
         pip_status="⚠️ No instalado a nivel de sistema"
     fi
 
-    if run_as_user mise which python 2>/dev/null >/dev/null; then
-        mise_py="⚠️ Detectado shim de Python en Mise (se recomienda eliminar para proteger el sistema)"
-    else
-        mise_py="✅ Ninguno (Intacto: /usr/bin/python3 protegido)"
-    fi
-
-    if run_as_user mise exec uv@latest -- uv --version &>/dev/null || command -v uv &>/dev/null; then
+    if run_as_user uv --version &>/dev/null; then
         local uv_v
         uv_v=$(run_as_user uv --version 2>/dev/null | awk '{print $2}' || echo "instalado")
         uv_status="✅ v$uv_v (Astral / Rust)"
@@ -142,10 +136,7 @@ show_status() {
     echo "   • Módulo venv:          $venv_status"
     echo "   • Gestor pip:           $pip_status"
     echo "-----------------------------------------------------------------"
-    echo "2. Aislamiento Global (Mise):"
-    echo "   • Shims globales:       $mise_py"
-    echo "-----------------------------------------------------------------"
-    echo "3. Gestor de Proyectos Aislados (uv per-project):"
+    echo "2. Gestor de Proyectos Aislados (uv per-project):"
     echo "   • Gestor uv:            $uv_status"
     echo "   • Runner uvx:           $uvx_status"
     echo "   • Modo enlace:          UV_LINK_MODE=copy (compatible y portable)"
@@ -167,9 +158,8 @@ case "${1:-}" in
         exit 0
         ;;
     --update|-u|update)
-        echo "🔄 Actualizando gestor 'uv' vía Mise..."
-        run_as_user mise upgrade uv@latest 2>/dev/null || run_as_user mise use --global uv@latest
-        run_as_user mise reshim 2>/dev/null || true
+        echo "🔄 Actualizando gestor 'uv'..."
+        run_as_user uv self update
         echo "✅ Gestor 'uv' actualizado con éxito."
         show_status
         exit 0
@@ -184,13 +174,13 @@ case "${1:-}" in
 esac
 
 echo "================================================================="
-echo "🐍 Verificando Python Nativo de Debian y Gestor 'uv' (Mise)"
+echo "🐍 Verificando Python Nativo de Debian y Gestor 'uv'"
 echo "================================================================="
 
 # ------------------------------------------------------------------------------
 # 4. VERIFICAR PYTHON NATIVO DE DEBIAN
 # ------------------------------------------------------------------------------
-echo "ℹ️ [1/4] Comprobando integridad del Python nativo de Debian..."
+echo "ℹ️ [1/3] Comprobando integridad del Python nativo de Debian..."
 MISSING_PKGS=()
 
 for pkg in python3 python3-venv python3-pip git curl build-essential libssl-dev; do
@@ -213,32 +203,20 @@ else
 fi
 
 # ------------------------------------------------------------------------------
-# 5. GARANTIZAR QUE MISE NO ENMASCARA EL PYTHON DEL SISTEMA
+# 5. INSTALAR / VERIFICAR GESTOR 'uv' (INSTALADOR OFICIAL, SIN ROOT)
 # ------------------------------------------------------------------------------
-echo "ℹ️ [2/4] Asegurando que Mise no bloquee ni enmascare el Python del sistema..."
-if command -v mise &>/dev/null || [ -x "$USER_HOME/.local/bin/mise" ]; then
-    run_as_user mise unuse --global python 2>/dev/null || true
-    run_as_user mise reshim 2>/dev/null || true
-    echo "  ✅ Aislamiento garantizado: ningún shim global de Python interfiere con Debian."
-fi
-
-# ------------------------------------------------------------------------------
-# 6. INSTALAR / VERIFICAR GESTOR 'uv' VÍA MISE (PARA PROYECTOS AISLADOS)
-# ------------------------------------------------------------------------------
-echo "ℹ️ [3/4] Verificando gestor 'uv' para gestión aislada per-project..."
+echo "ℹ️ [2/3] Verificando gestor 'uv' para gestión aislada per-project..."
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-if ! command -v mise &> /dev/null && [ ! -x "$USER_HOME/.local/bin/mise" ]; then
-    if [ -f "$SCRIPT_DIR/mise.sh" ]; then
-        echo "  ℹ️ Mise no encontrado. Ejecutando $SCRIPT_DIR/mise.sh..."
-        bash "$SCRIPT_DIR/mise.sh"
-    else
-        echo "❌ Error: 'mise' no está instalado. Ejecuta ./mise.sh primero."
-        exit 1
-    fi
+if run_as_user uv --version &>/dev/null; then
+    echo "  ✅ uv ya instalado ($(run_as_user uv --version 2>/dev/null)). Para actualizar: $0 --update"
+else
+    UV_INSTALLER=$(mktemp)
+    chmod 644 "$UV_INSTALLER"
+    trap 'rm -f "$UV_INSTALLER"' EXIT
+    curl -fsSL --proto '=https' --tlsv1.2 https://astral.sh/uv/install.sh -o "$UV_INSTALLER"
+    # UV_NO_MODIFY_PATH: el PATH de ~/.local/bin ya lo gestiona Bash.Setup/environment.sh
+    run_as_user env UV_NO_MODIFY_PATH=1 sh "$UV_INSTALLER"
 fi
-
-run_as_user mise use --global uv@latest
-run_as_user mise reshim 2>/dev/null || true
 
 # Enlazar asistente py-project en ~/.local/bin
 if [ -f "$SCRIPT_DIR/python-uv-init.sh" ]; then
@@ -248,9 +226,9 @@ if [ -f "$SCRIPT_DIR/python-uv-init.sh" ]; then
 fi
 
 # ------------------------------------------------------------------------------
-# 7. INTEGRACIÓN CON KDE PLASMA 6, SHELLS Y AUTOCOMPLETADOS
+# 6. INTEGRACIÓN CON KDE PLASMA 6, SHELLS Y AUTOCOMPLETADOS
 # ------------------------------------------------------------------------------
-echo "ℹ️ [4/4] Configurando variables de entorno y autocompletados..."
+echo "ℹ️ [3/3] Configurando variables de entorno y autocompletados..."
 
 ENV_DIR="$USER_HOME/.config/environment.d"
 BASHRC_D="$USER_HOME/.bashrc.d"
@@ -291,7 +269,7 @@ EOF
 fi
 
 # 7.4. Autocompletados para Bash (uv y uvx)
-if command -v uv &>/dev/null || [ -x "$USER_HOME/.local/share/mise/shims/uv" ]; then
+if run_as_user uv --version &>/dev/null; then
     run_as_user uv generate-shell-completion bash 2>/dev/null | run_as_user tee "$BASH_COMPLETIONS_DIR/uv" > /dev/null || true
     run_as_user uvx --generate-shell-completion bash 2>/dev/null | run_as_user tee "$BASH_COMPLETIONS_DIR/uvx" > /dev/null || true
 fi
@@ -302,17 +280,17 @@ if [ -f "$USER_HOME/.zshrc" ]; then
     ZFUNC_DIR="$USER_HOME/.zfunc"
     run_as_user mkdir -p "$ZSH_COMPLETIONS_DIR" "$ZFUNC_DIR"
 
-    if command -v uv &>/dev/null || [ -x "$USER_HOME/.local/share/mise/shims/uv" ]; then
+    if run_as_user uv --version &>/dev/null; then
         run_as_user uv generate-shell-completion zsh 2>/dev/null | run_as_user tee "$ZSH_COMPLETIONS_DIR/_uv" "$ZFUNC_DIR/_uv" > /dev/null || true
         run_as_user uvx --generate-shell-completion zsh 2>/dev/null | run_as_user tee "$ZSH_COMPLETIONS_DIR/_uvx" "$ZFUNC_DIR/_uvx" > /dev/null || true
     fi
 fi
 
 # ------------------------------------------------------------------------------
-# 8. RESUMEN FINAL
+# 7. RESUMEN FINAL
 # ------------------------------------------------------------------------------
 PYTHON_VER=$(python3 --version 2>/dev/null || echo "Python nativo del sistema")
-UV_VER=$(run_as_user mise exec uv@latest -- uv --version 2>/dev/null || echo "uv instalado")
+UV_VER=$(run_as_user uv --version 2>/dev/null || echo "uv instalado")
 PIP_VER=$(python3 -m pip --version 2>/dev/null | awk '{print $2}' || echo "pip del sistema")
 
 echo "================================================================="

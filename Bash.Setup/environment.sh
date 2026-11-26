@@ -70,16 +70,13 @@ if [ -d "$HOME/go/bin" ] && [[ ":$PATH:" != *":$HOME/go/bin:"* ]]; then
     export PATH="$HOME/go/bin:$PATH"
 fi
 
-# Shims de Mise
-if [ -d "$HOME/.local/share/mise/shims" ] && [[ ":$PATH:" != *":$HOME/.local/share/mise/shims:"* ]]; then
-    export PATH="$HOME/.local/share/mise/shims:$PATH"
-fi
 
 # -----------------------------------------------------------------------------
 # 5. INTEGRACIÓN DE CONTENEDORES Y VIRTUALIZACIÓN
 # -----------------------------------------------------------------------------
-# Socket de Podman rootless compatible con Docker CLI y extensiones DevContainers
-if [ -z "${DOCKER_HOST:-}" ]; then
+# Socket de Podman rootless compatible con Docker CLI y extensiones DevContainers.
+# Si Docker Engine está instalado (/var/run/docker.sock), se respeta y no se redirige a Podman.
+if [ -z "${DOCKER_HOST:-}" ] && [ ! -S /var/run/docker.sock ]; then
     if [ -S "/run/user/$UID/podman/podman.sock" ]; then
         export DOCKER_HOST="unix:///run/user/$UID/podman/podman.sock"
     elif [ -n "${XDG_RUNTIME_DIR:-}" ] && [ -S "$XDG_RUNTIME_DIR/podman/podman.sock" ]; then
@@ -96,13 +93,14 @@ if tty -s; then
 fi
 
 # -----------------------------------------------------------------------------
-# 6. ACTIVACIÓN AUTOMÁTICA DE MISE
+# 6. NODE.JS (NVM)
 # -----------------------------------------------------------------------------
-if command -v mise &> /dev/null; then
-    if [ -n "${BASH_VERSION:-}" ]; then
-        eval "$(mise activate bash --shims)"
-    elif [ -n "${ZSH_VERSION:-}" ]; then
-        eval "$(mise activate zsh --shims)"
+# Carga nvm si está instalado y no lo cargó ya tu ~/.bashrc / ~/.zshrc
+export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
+if [ -s "$NVM_DIR/nvm.sh" ] && ! command -v nvm &> /dev/null; then
+    . "$NVM_DIR/nvm.sh"
+    if [ -n "${BASH_VERSION:-}" ] && [ -s "$NVM_DIR/bash_completion" ]; then
+        . "$NVM_DIR/bash_completion"
     fi
 fi
 

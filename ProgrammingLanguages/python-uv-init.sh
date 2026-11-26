@@ -7,7 +7,7 @@
 set -euo pipefail
 
 export UV_LINK_MODE="${UV_LINK_MODE:-copy}"
-export PATH="$HOME/.local/bin:$HOME/.local/share/mise/shims:$PATH"
+export PATH="$HOME/.local/bin:$PATH"
 
 # Colores para salida visual
 GREEN='\033[0;32m'
@@ -49,7 +49,7 @@ esac
 # Verificar que 'uv' esté instalado
 if ! command -v uv &>/dev/null; then
     echo -e "${YELLOW}⚠️ 'uv' no está instalado o no se encuentra en el PATH.${NC}"
-    echo "Instálalo vía Mise ('mise use -g uv@latest') o ejecutando ./ProgrammingLanguages/python.sh"
+    echo "Instálalo ejecutando ./ProgrammingLanguages/python.sh (o 'just python')"
     exit 1
 fi
 

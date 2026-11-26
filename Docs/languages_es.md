@@ -9,51 +9,29 @@ Esta guía explica de forma sencilla cómo instalar, actualizar y mantener los l
 > [!NOTE]
 > **¿Cómo se organizan los lenguajes aquí? (Para principiantes)**
 > En lugar de mezclar versiones globales en todo el sistema, usamos herramientas modernas que mantienen todo ordenado y limpio:
-> - **Mise**: Un gestor único para instalar y actualizar herramientas como Node.js o `uv` dentro de tu usuario (sin ensuciar Debian).
+> - **nvm**: El gestor de versiones de Node.js, instalado en tu usuario (`~/.nvm`).
+> - **uv**: Gestor de proyectos y versiones de Python, instalado en `~/.local/bin` con su instalador oficial.
 > - **Rustup**: El instalador oficial de Rust.
 > - **APT (Debian nativo)**: Para Python del sistema y OpenJDK 21 (Java), garantizando máxima estabilidad.
 
 ---
 
-## 1. Gestor de Versiones Mise (`mise.sh`)
+## 1. Runtimes de Lenguajes y SDKs
 
-[`ProgrammingLanguages/mise.sh`](../ProgrammingLanguages/mise.sh) instala y configura **Mise** (alternativa moderna a `nvm`, `pyenv` o `asdf`):
-
-* **Modo de instalación inteligente**:
-  - Si lo ejecutas como **usuario normal** (lo recomendado, por ejemplo con `just mise`), instala el binario **standalone** en `~/.local/bin/mise` sin necesitar permisos de administrador.
-  - Si lo ejecutas con `sudo` o con `--deb`, añade el repositorio oficial `https://mise.jdx.dev/deb` e instala el paquete `.deb` (`/usr/bin/mise`).
-* **Integración automática**:
-  - Configura `~/.config/environment.d/10-mise.conf` (`PATH` con shims de Mise + `COREPACK_ENABLE_DOWNLOAD_PROMPT=0`) y lo propaga a KDE Plasma 6 vía `systemctl --user` y `dbus`.
-  - Crea `~/.bashrc.d/mise.sh` (y `~/.zshrc.d/mise.zsh` si usas Zsh) junto con el autocompletado en terminal.
-* **Comandos y banderas**:
-  ```bash
-  just mise                    # Instala o reconfigura Mise
-  just mise-status             # Diagnóstico completo de Mise y runtimes (-s / --status)
-  ./ProgrammingLanguages/mise.sh --update      # Actualiza Mise, plugins y herramientas (-u)
-  ./ProgrammingLanguages/mise.sh --standalone  # Fuerza instalación en ~/.local/bin/mise
-  ./ProgrammingLanguages/mise.sh --deb         # Fuerza paquete oficial .deb (requiere sudo)
-  ./ProgrammingLanguages/mise.sh --uninstall   # Desinstala Mise (conserva ~/.local/share/mise) (-r)
-  ./ProgrammingLanguages/mise.sh --help        # Muestra la ayuda (-h)
-  ```
-
----
-
-## 2. Runtimes de Lenguajes y SDKs
-
-### Node.js LTS & Corepack (`nodejs.sh`)
-* **Instalación automática**: Si `mise` no está instalado aún, ejecuta `./mise.sh` automáticamente. Comprueba e instala `build-essential`, `make`, `curl` y `python3` vía APT para poder compilar módulos nativos (`node-gyp`).
-* **Node.js y Corepack**: Instala `node@lts` globalmente en Mise, activa **Corepack** (para usar `pnpm` y `yarn` sin prompts) y ajusta el paralelismo automático al número de núcleos de tu CPU (`MAKEFLAGS`, `JOBS`, `npm_config_jobs`).
-* **Integración**: Genera `~/.config/environment.d/10-nodejs.conf`, `~/.bashrc.d/nodejs.sh`, `~/.zshrc.d/nodejs.zsh` y autocompletado para `npm` y `pnpm`.
-* **Comandos**: `just node`, `just node --status` (`-s`), `just node --update` (`-u`), `just node --help` (`-h`).
+### Node.js LTS vía nvm (`nodejs.sh`)
+* **nvm**: Instala la última versión publicada de **nvm** en `~/.nvm` sin tocar `~/.bashrc` ni `~/.zshrc` (se carga desde `Bash.Setup/environment.sh`). Si ya usas nvm, lo detecta y no lo reinstala.
+* **Node.js y Corepack**: Instala la última **LTS**, la fija como versión por defecto (`nvm alias default lts/*`) y activa **Corepack** para usar `pnpm` y `yarn`. Comprueba `build-essential`, `curl` y `python3` para compilar módulos nativos (`node-gyp`).
+* **Por proyecto**: Usa un archivo `.nvmrc` y `nvm use`.
+* **Comandos**: `just node`, `just node --status` (`-s`), `just node --update` (`-u`, instala la nueva LTS y migra los paquetes globales), `just node --help` (`-h`).
 
 ### Python Nativo + Gestor `uv` (`python.sh` y `python-uv-init.sh`)
-* **Protección del sistema (PEP 668)**: Debian 13 usa `/usr/bin/python3` para herramientas críticas del sistema (APT, UFW, KDE). Por eso `python.sh` **desactiva cualquier Python global en Mise** (`mise unuse --global python`) y verifica los paquetes nativos (`python3`, `python3-venv`, `python3-pip`, `git`, `curl`, `build-essential`, `libssl-dev`).
-* **Entornos aislados con `uv`**: Instala `uv@latest` (y `uvx`) mediante Mise, activa `UV_LINK_MODE=copy` y `PYTHONUNBUFFERED=1` en `10-python.conf`, shells y autocompletado, y enlaza el asistente [`python-uv-init.sh`](../ProgrammingLanguages/python-uv-init.sh) en `~/.local/bin/py-project`.
+* **Protección del sistema (PEP 668)**: Debian 13 usa `/usr/bin/python3` para herramientas críticas del sistema (APT, UFW, KDE). Por eso `python.sh` **no instala ningún Python global** y solo verifica los paquetes nativos (`python3`, `python3-venv`, `python3-pip`, `git`, `curl`, `build-essential`, `libssl-dev`).
+* **Entornos aislados con `uv`**: Instala `uv` (y `uvx`) en `~/.local/bin` con el instalador oficial de Astral (`uv self update` para actualizar), activa `UV_LINK_MODE=copy` y `PYTHONUNBUFFERED=1` en `10-python.conf`, shells y autocompletado, y enlaza el asistente [`python-uv-init.sh`](../ProgrammingLanguages/python-uv-init.sh) en `~/.local/bin/py-project`.
 * **Comandos**: `just python`, `just python --status` (`-s`), `just python --update` (`-u`), `just python-uv` (asistente de proyectos; consulta la [Guía práctica de Python con `uv`](./python_uv_es.md)).
 
 ---
 
-## 3. Entorno de Rust (`rust.sh`)
+## 2. Entorno de Rust (`rust.sh`)
 
 Configura **Rustup**, **Cargo** y herramientas de compilación ultrarrápida:
 
@@ -69,7 +47,7 @@ Configura **Rustup**, **Cargo** y herramientas de compilación ultrarrápida:
 
 ---
 
-## 4. OpenJDK 21 LTS (`java.sh`)
+## 3. OpenJDK 21 LTS (`java.sh`)
 
 Instala **Java 21** y herramientas de construcción:
 
@@ -86,15 +64,14 @@ Instala **Java 21** y herramientas de construcción:
 
 ---
 
-## 5. Resumen de Comandos con `just`
+## 4. Resumen de Comandos con `just`
 
 Tanto desde la raíz del repositorio como dentro de `ProgrammingLanguages/`, puedes usar:
 
 ```bash
-just languages          # Instala Mise, Node.js LTS, Python/uv, Rust y OpenJDK 21
+just languages          # Instala Node.js LTS (nvm), Python/uv, Rust y OpenJDK 21
 just languages-status   # Diagnóstico completo de todos los lenguajes
-just mise [opciones]    # Gestiona Mise (--status, --update, --standalone, --deb, --uninstall)
-just node [opciones]    # Gestiona Node.js LTS + Corepack (--status, --update)
+just node [opciones]    # Gestiona Node.js LTS vía nvm + Corepack (--status, --update)
 just python [opciones]  # Verifica Python nativo + gestiona uv (--status, --update)
 just python-uv          # Crea un nuevo proyecto Python aislado con uv
 just rust [opciones]    # Gestiona Rust + Mold + sccache (--status, --update)

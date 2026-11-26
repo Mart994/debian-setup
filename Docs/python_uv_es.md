@@ -13,12 +13,12 @@ Esta guía describe el flujo de trabajo moderno, rápido y seguro para el desarr
 En distribuciones como **Golden Dog Linux (Debian 13)**, muchas herramientas críticas del sistema operativo (como *UFW*, *APT*, scripts del sistema y herramientas administrativas) dependen de **`/usr/bin/python3`** y sus librerías empaquetadas por APT bajo la política de protección PEP 668 (`EXTERNALLY-MANAGED`).
 
 > [!CAUTION]
-> **Nunca registres una versión de Python global en gestores como Mise (`mise use --global python@...`)**.
+> **Nunca registres una versión de Python global con gestores de versiones (pyenv, asdf, etc.)**.
 > Esto genera ejecutables simulados (*shims*) en el `PATH` que interceptan `#!/usr/bin/env python3`, provocando fallos de `ModuleNotFoundError` en herramientas administrativas del sistema.
 
 ### Estructura de aislamiento recomendada:
 * **Sistema operativo:** Gestionado exclusivamente por APT con `/usr/bin/python3`.
-* **Proyectos y desarrollo:** Aislados con **`uv`** (o con **Mise** a nivel local de proyecto), manteniendo cada proyecto con su propia versión y dependencias sin tocar el sistema base.
+* **Proyectos y desarrollo:** Aislados con **`uv`**, manteniendo cada proyecto con su propia versión y dependencias sin tocar el sistema base.
 
 ---
 
@@ -96,28 +96,6 @@ source .venv/bin/activate
 python main.py
 deactivate
 ```
-
----
-
-## 🔄 Alternativa por Proyecto con Mise (`.mise.toml`)
-
-Si prefieres que **Mise** gestione la versión del runtime para un proyecto específico en lugar de `uv`:
-
-```bash
-cd ~/Workspace/mi-proyecto
-
-# Fijar la versión SOLO para este proyecto (sin flag --global)
-mise use python@3.12
-```
-
-Esto generará un archivo `.mise.toml` en la raíz del proyecto:
-```toml
-[tools]
-python = "3.12"
-```
-
-* **Dentro del proyecto**: La terminal usará Python 3.12.
-* **Fuera del proyecto**: La terminal volverá inmediatamente al Python nativo de Debian GNU/Linux.
 
 ---
 

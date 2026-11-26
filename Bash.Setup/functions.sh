@@ -6,9 +6,8 @@
 # ÍNDICE:
 #   1. Navegación y Gestión de Archivos
 #   2. Sistema e Información
-#   3. Discos e Imágenes ISO
-#   4. Multimedia (Audio, Video, Imágenes)
-#   5. Aliases y Utiles
+#   3. Multimedia (Audio, Video, Imágenes)
+#   4. Aliases y Utiles
 #
 # USO:
 #   source /ruta/a/functions.sh
@@ -135,62 +134,7 @@ hg() {
 }
 
 # =============================================================================
-# 3. DISCOS E IMÁGENES ISO
-# =============================================================================
-
-# -----------------------------------------------------------------------------
-# iso2sd: Grabar ISO en pendrive/SD de forma segura
-# Uso: iso2sd <archivo.iso> <dispositivo>
-# -----------------------------------------------------------------------------
-iso2sd() {
-  if [ $# -ne 2 ]; then
-    echo "Uso: iso2sd <archivo_iso> <dispositivo_salida>"
-    echo "Ejemplo: iso2sd ~/debian.iso /dev/sda"
-    echo -e "\nDispositivos disponibles:"
-    lsblk -d -o NAME | grep -E '^(sd[a-z]|mmcblk[0-9]+|nvme[0-9]+n[0-9]+)' | awk '{print "/dev/"$1}'
-    return 1
-  else
-    sudo dd bs=4M status=progress oflag=sync if="$1" of="$2"
-    sudo eject "$2"
-  fi
-}
-
-# -----------------------------------------------------------------------------
-# format-drive: Formatear unidad externa como exFAT (GPT)
-# Uso: format-drive <dispositivo> <etiqueta>
-# -----------------------------------------------------------------------------
-format-drive() {
-  if [ $# -ne 2 ]; then
-    echo "Uso: format-drive <dispositivo> <etiqueta>"
-    echo "Ejemplo: format-drive /dev/sdb 'MiPendrive'"
-    echo -e "\nDispositivos disponibles:"
-    lsblk -d -o NAME,SIZE,MODEL | grep -E '^(sd[a-z]|mmcblk[0-9]+|nvme[0-9]+n[0-9]+)'
-    return 1
-  fi
-
-  echo "⚠️  ADVERTENCIA: Se borrarán TODOS los datos en $1 y se formateará como exFAT ('$2')"
-  printf "¿Continuar? (s/N): "
-  read -r confirm
-
-  if [[ "$confirm" =~ ^[Ss]$ ]]; then
-    echo "🗑️  Limpiando y creando partición GPT..."
-    sudo wipefs -a "$1"
-    sudo parted -s "$1" mklabel gpt
-    sudo parted -s "$1" mkpart primary 2048s 100%
-
-    local part="${1}1"
-    [[ "$1" =~ (nvme|mmcblk) ]] && part="${1}p1"
-
-    echo "⚙️  Formateando partición $part como exFAT..."
-    sudo mkfs.exfat -n "$2" "$part"
-    echo "✅ Dispositivo formateado con éxito."
-  else
-    echo "❌ Operación cancelada."
-  fi
-}
-
-# =============================================================================
-# 4. MULTIMEDIA (AUDIO, VIDEO, IMÁGENES)
+# 3. MULTIMEDIA (AUDIO, VIDEO, IMÁGENES)
 # =============================================================================
 
 # -----------------------------------------------------------------------------

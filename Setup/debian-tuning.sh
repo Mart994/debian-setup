@@ -86,7 +86,7 @@ Opciones principales:
   --status, -s           Muestra el estado actual de sysctl, límites, ZRAM, Tracker y servicios.
   --sysctl               Aplica únicamente la configuración de Kernel Sysctl y TCP BBR.
   --limits               Aplica límites de descriptores y memoria (limits.d y systemd).
-  --baloo                Configura exclusiones en KDE Baloo para proyectos de desarrollo.
+  --baloo                Configura KDE Baloo: indexación básica y filtros de node_modules, .git y builds.
   --zram                 Verifica y aplica la configuración óptima de ZRAM (zstd al 50% de RAM).
   --services             Habilita servicios de mantenimiento (fstrim.timer e irqbalance).
   --no-install           Aplica ajustes de configuración sin descargar paquetes adicionales.
@@ -282,18 +282,15 @@ EOF
 # 5. KDE BALOO FILE INDEXER (EXCLUSIONES DE CÓDIGO Y RENDIMIENTO)
 # ------------------------------------------------------------------------------
 apply_baloo() {
-    echo "⚙️ [3/6] Optimizando KDE Baloo (exclusión de proyectos y carpetas pesadas)..."
+    echo "⚙️ [3/6] Optimizando KDE Baloo (indexación básica, sin excluir carpetas)..."
     if command -v kwriteconfig6 &>/dev/null; then
         run_as_user kwriteconfig6 --file baloofilerc --group "General" --key "only basic indexing" true 2>/dev/null || true
-        run_as_user kwriteconfig6 --file baloofilerc --group "General" --key "exclude folders[\$e]" "\$HOME/Workspace,\$HOME/.cache,\$HOME/.local/share/containers,\$HOME/.cargo,\$HOME/.rustup,\$HOME/.npm" 2>/dev/null || true
+        # Sin exclusión de carpetas: se eliminan las de configuraciones anteriores
+        run_as_user kwriteconfig6 --file baloofilerc --group "General" --key "exclude folders[\$e]" --delete 2>/dev/null || true
+        run_as_user kwriteconfig6 --file baloofilerc --group "General" --key "exclude folders" --delete 2>/dev/null || true
         run_as_user kwriteconfig6 --file baloofilerc --group "General" --key "exclude filters" "*~,.git,.svn,.hg,node_modules,.venv,venv,target,dist,build,.gradle,__pycache__,*.o,*.a,*.so,*.pyc,*.log" 2>/dev/null || true
     fi
-    if command -v balooctl6 &>/dev/null; then
-        run_as_user balooctl6 config add excludeFolders "$USER_HOME/Workspace" 2>/dev/null || true
-    elif command -v balooctl &>/dev/null; then
-        run_as_user balooctl config add excludeFolders "$USER_HOME/Workspace" 2>/dev/null || true
-    fi
-    echo "  ✅ KDE Baloo configurado para desarrollo (exclusiones aplicadas)."
+    echo "  ✅ KDE Baloo configurado (sin carpetas excluidas; se omiten node_modules, .git, builds…)."
 }
 
 # ------------------------------------------------------------------------------

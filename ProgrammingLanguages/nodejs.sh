@@ -1,16 +1,15 @@
 #!/bin/bash
 # ==============================================================================
-# nodejs.sh - Instalación y Optimización de Node.js (Última LTS) vía Mise
-# Debian Workstation (KDE Plasma 6 + Wayland / Systemd User Environment)
+# nodejs.sh - Instalación de Node.js (última LTS) vía nvm
+# Debian 13 (Trixie) | KDE Plasma 6 (Wayland)
 # ==============================================================================
 # Características:
-# - Despliegue idempotente y rootless en espacio de usuario vía Mise.
-# - Detección inteligente de dependencias (build-essential, make, curl, python3) sin
-#   llamadas innecesarias a 'sudo' ni bloqueos del gestor APT si ya existen.
-# - Optimización multinúcleo para compilación de módulos nativos C++ (node-gyp).
-# - Habilitación de Corepack (pnpm, yarn) con descargas desatendidas.
-# - Integración nativa con KDE Plasma 6 (environment.d) y Shells (Bash / Zsh).
-# - Generación automática de autocompletados nativos para npm y pnpm.
+# - Instala nvm (última versión publicada) en ~/.nvm, sin root.
+# - El instalador de nvm se ejecuta con PROFILE=/dev/null: no toca ~/.bashrc ni
+#   ~/.zshrc. La carga de nvm la hace Bash.Setup/environment.sh (bash y zsh).
+# - Instala Node.js LTS, lo fija como versión por defecto y habilita Corepack
+#   (pnpm / yarn).
+# - Dependencias de compilación para módulos nativos (node-gyp).
 # - Comandos CLI: --status / -s, --update / -u, --help / -h.
 # ==============================================================================
 
@@ -27,41 +26,31 @@ else
     USER_HOME="${HOME:-/home/$REAL_USER}"
 fi
 
-REAL_UID=$(id -u "$REAL_USER" 2>/dev/null || echo "1000")
-
 if [ "$EUID" -ne 0 ]; then
     SUDO="sudo"
 else
     SUDO=""
 fi
 
-# Flags de optimización multinúcleo para compilación nativa (node-gyp)
-NPROC=$(nproc 2>/dev/null || echo 8)
-export MAKEFLAGS="-j$NPROC"
-export JOBS="$NPROC"
-export npm_config_jobs="$NPROC"
-export COREPACK_ENABLE_DOWNLOAD_PROMPT=0
-
-# Exportar PATH para este proceso y funciones
-export PATH="$USER_HOME/.local/bin:$USER_HOME/.local/share/mise/shims:/usr/bin:$PATH"
+NVM_DIR="$USER_HOME/.nvm"
+NVM_FALLBACK_VERSION="v0.40.3"
 
 run_as_user() {
-    local runtime_dir="${XDG_RUNTIME_DIR:-/run/user/$REAL_UID}"
-    local dbus_addr="${DBUS_SESSION_BUS_ADDRESS:-unix:path=$runtime_dir/bus}"
     if [ -n "${SUDO_USER:-}" ] && [ "$SUDO_USER" != "root" ]; then
-        sudo -u "$REAL_USER" env HOME="$USER_HOME" USER="$REAL_USER" \
-            MAKEFLAGS="-j$NPROC" JOBS="$NPROC" npm_config_jobs="$NPROC" \
-            COREPACK_ENABLE_DOWNLOAD_PROMPT=0 \
-            XDG_RUNTIME_DIR="$runtime_dir" \
-            DBUS_SESSION_BUS_ADDRESS="$dbus_addr" \
-            PATH="$USER_HOME/.local/bin:$USER_HOME/.local/share/mise/shims:/usr/bin:/bin" "$@"
+        sudo -u "$REAL_USER" env HOME="$USER_HOME" USER="$REAL_USER" NVM_DIR="$NVM_DIR" \
+            COREPACK_ENABLE_DOWNLOAD_PROMPT=0 PATH="/usr/local/bin:/usr/bin:/bin" "$@"
     else
-        env MAKEFLAGS="-j$NPROC" JOBS="$NPROC" npm_config_jobs="$NPROC" \
-            COREPACK_ENABLE_DOWNLOAD_PROMPT=0 \
-            XDG_RUNTIME_DIR="$runtime_dir" \
-            DBUS_SESSION_BUS_ADDRESS="$dbus_addr" \
-            PATH="$USER_HOME/.local/bin:$USER_HOME/.local/share/mise/shims:$PATH" "$@"
+        env NVM_DIR="$NVM_DIR" COREPACK_ENABLE_DOWNLOAD_PROMPT=0 "$@"
     fi
+}
+
+# Ejecuta un comando con nvm cargado (nvm es una función de shell, no un binario)
+with_nvm() {
+    run_as_user bash -c '. "$NVM_DIR/nvm.sh" && '"$1"
+}
+
+has_nvm() {
+    [ -s "$NVM_DIR/nvm.sh" ]
 }
 
 # ------------------------------------------------------------------------------
@@ -69,83 +58,120 @@ run_as_user() {
 # ------------------------------------------------------------------------------
 show_help() {
     cat <<EOF
-🟢 Instalador y Optimizador de Node.js (LTS) - Debian Workstation (Mise)
+🟢 Instalador de Node.js (LTS) vía nvm
 
 Uso:
   $0 [OPCIÓN]
 
 Opciones:
-  (sin argumentos)    Instala/actualiza Node.js LTS, Corepack (pnpm/yarn), optimizaciones
-                      y genera autocompletados e integración con KDE Plasma 6.
-  --status, -s        Muestra el diagnóstico de Node.js, npm, pnpm, yarn, mise y node-gyp.
-  --update, -u        Fuerza la actualización de Node.js LTS y refresca Corepack y shims.
+  (sin argumentos)    Instala nvm y Node.js LTS (idempotente) y habilita Corepack.
+  --update, -u        Instala la última LTS y migra los paquetes globales de la actual.
+  --status, -s        Muestra versiones de nvm, Node.js, npm, pnpm y yarn.
   --help, -h          Muestra este mensaje de ayuda.
 
+Notas:
+  • nvm vive en $NVM_DIR y se carga desde Bash.Setup/environment.sh.
+  • En cada proyecto puedes fijar versión con un archivo .nvmrc y 'nvm use'.
 EOF
 }
 
 show_status() {
     echo "================================================================="
-    echo "🔍 ESTADO DEL ENTORNO NODE.JS (MISE + DEBIAN WORKSTATION)"
+    echo "🔍 ESTADO DE NODE.JS (NVM)"
     echo "================================================================="
-
-    local mise_status node_ver npm_ver pnpm_ver yarn_ver nodegyp_status
-
-    if command -v mise &>/dev/null || [ -x "$USER_HOME/.local/bin/mise" ]; then
-        local mise_ver
-        mise_ver=$(run_as_user mise --version 2>/dev/null | head -n1 || echo "Instalado")
-        mise_status="✅ Activo ($mise_ver)"
-    else
-        mise_status="❌ No instalado"
+    if ! has_nvm; then
+        echo "• nvm:        ❌ No instalado ($NVM_DIR)"
+        echo "================================================================="
+        return 0
     fi
-
-    node_ver=$(run_as_user mise exec node@lts -- node --version 2>/dev/null || echo "No disponible")
-    npm_ver=$(run_as_user mise exec node@lts -- npm --version 2>/dev/null || echo "No disponible")
-    pnpm_ver=$(run_as_user mise exec node@lts -- pnpm --version 2>/dev/null || echo "No disponible")
-    yarn_ver=$(run_as_user mise exec node@lts -- yarn --version 2>/dev/null || echo "No disponible")
-
-    # Comprobar herramientas para compilación de módulos C++ nativos (node-gyp)
-    local gyp_tools=()
-    if dpkg -s g++ &>/dev/null || command -v g++ &>/dev/null; then gyp_tools+=("g++: ✅"); else gyp_tools+=("g++: ❌"); fi
-    if dpkg -s make &>/dev/null || command -v make &>/dev/null; then gyp_tools+=("make: ✅"); else gyp_tools+=("make: ❌"); fi
-    if command -v python3 &>/dev/null; then gyp_tools+=("python3: ✅"); else gyp_tools+=("python3: ❌"); fi
-    nodegyp_status="${gyp_tools[*]}"
-
-    echo "• Gestor de Runtimes:      $mise_status"
-    echo "• Node.js (LTS):           $node_ver"
-    echo "• Gestor npm:              $npm_ver"
-    echo "• Gestor pnpm:             $pnpm_ver"
-    echo "• Gestor yarn:             $yarn_ver"
-    echo "• Entorno nativo node-gyp: $nodegyp_status"
-    echo "• Núcleos para compilar:   $NPROC hilos paralelos"
-    echo "• Directorio Shims Mise:   $USER_HOME/.local/share/mise/shims"
-    echo "• Entorno KDE Plasma 6:     $(if [ -f "$USER_HOME/.config/environment.d/10-nodejs.conf" ]; then echo "✅ Configurado"; else echo "ℹ️ No presente"; fi)"
-    echo "• Autocompletado Bash:     $(if [ -f "$USER_HOME/.local/share/bash-completion/completions/npm" ]; then echo "✅ npm & pnpm activos"; else echo "ℹ️ No generado"; fi)"
+    echo "• nvm:        ✅ $(with_nvm 'nvm --version' 2>/dev/null || echo 'instalado') ($NVM_DIR)"
+    echo "• Default:    $(with_nvm 'nvm version default' 2>/dev/null || echo 'sin definir')"
+    echo "• Node.js:    $(with_nvm 'nvm use --silent default >/dev/null && node --version' 2>/dev/null || echo 'No instalado')"
+    echo "• npm:        $(with_nvm 'nvm use --silent default >/dev/null && npm --version' 2>/dev/null || echo 'No disponible')"
+    echo "• pnpm:       $(with_nvm 'nvm use --silent default >/dev/null && pnpm --version' 2>/dev/null || echo 'No disponible')"
+    echo "• yarn:       $(with_nvm 'nvm use --silent default >/dev/null && yarn --version' 2>/dev/null || echo 'No disponible')"
+    echo "• Instaladas: $(with_nvm 'nvm ls --no-colors --no-alias 2>/dev/null' | tr -d ' *>-' | grep -E '^v' | paste -sd ' ' || true)"
     echo "================================================================="
 }
 
 # ------------------------------------------------------------------------------
-# 3. CONTROL DE ARGUMENTOS CLI
+# 3. INSTALACIÓN
+# ------------------------------------------------------------------------------
+install_deps() {
+    echo "ℹ️ [1/4] Verificando dependencias de compilación (node-gyp)..."
+    local missing=()
+    for pkg in build-essential curl python3 ca-certificates; do
+        dpkg -s "$pkg" &>/dev/null || missing+=("$pkg")
+    done
+    if [ ${#missing[@]} -gt 0 ]; then
+        $SUDO apt-get update -qq
+        $SUDO apt-get install -y "${missing[@]}"
+    fi
+    echo "  ✅ Dependencias listas."
+}
+
+install_nvm() {
+    echo "ℹ️ [2/4] Verificando nvm..."
+    if has_nvm; then
+        echo "  ✅ nvm ya instalado en $NVM_DIR."
+        return 0
+    fi
+    local version tmp_script
+    version=$(curl -fsSL --connect-timeout 5 https://api.github.com/repos/nvm-sh/nvm/releases/latest 2>/dev/null \
+        | grep -Po '"tag_name":\s*"\Kv[0-9.]+' || true)
+    version="${version:-$NVM_FALLBACK_VERSION}"
+    tmp_script=$(mktemp)
+    chmod 644 "$tmp_script"
+    trap 'rm -f "$tmp_script"' EXIT
+    echo "  ⬇️ Descargando nvm $version..."
+    curl -fsSL --proto '=https' --tlsv1.2 "https://raw.githubusercontent.com/nvm-sh/nvm/${version}/install.sh" -o "$tmp_script"
+    run_as_user env PROFILE=/dev/null bash "$tmp_script"
+    echo "  ✅ nvm $version instalado."
+}
+
+install_node() {
+    echo "ℹ️ [3/4] Instalando Node.js LTS..."
+    with_nvm 'nvm install --lts && nvm alias default "lts/*"'
+}
+
+enable_corepack() {
+    echo "ℹ️ [4/4] Habilitando Corepack (pnpm / yarn)..."
+    # Node 25+ ya no incluye Corepack: se instala desde npm si falta
+    with_nvm 'nvm use --silent default >/dev/null && { command -v corepack >/dev/null || npm install -g corepack; } && corepack enable' \
+        || echo "  ⚠️ No se pudo habilitar Corepack (pnpm/yarn seguirán disponibles vía npm)."
+}
+
+# ------------------------------------------------------------------------------
+# 4. ARGUMENTOS
 # ------------------------------------------------------------------------------
 case "${1:-}" in
     --status|-s|status)
         show_status
-        exit 0
         ;;
     --help|-h|help)
         show_help
-        exit 0
         ;;
     --update|-u|update)
-        echo "🔄 Actualizando Node.js LTS vía Mise..."
-        run_as_user mise upgrade node@lts 2>/dev/null || run_as_user mise use --global node@lts
-        run_as_user mise exec node@lts -- corepack enable 2>/dev/null || true
-        run_as_user mise reshim 2>/dev/null || true
-        echo "✅ Node.js LTS y Corepack actualizados con éxito."
+        if ! has_nvm; then
+            echo "❌ nvm no está instalado. Ejecuta primero: $0"
+            exit 1
+        fi
+        echo "🔄 Instalando la última LTS y migrando paquetes globales..."
+        with_nvm 'nvm install --lts --reinstall-packages-from=default && nvm alias default "lts/*"'
+        enable_corepack
         show_status
-        exit 0
         ;;
     "")
+        echo "================================================================="
+        echo "🟢 Instalando Node.js (LTS) vía nvm"
+        echo "================================================================="
+        install_deps
+        install_nvm
+        install_node
+        enable_corepack
+        echo ""
+        show_status
+        echo "ℹ️ Abre una terminal nueva para usar node, npm y nvm."
         ;;
     *)
         echo "❌ Opción no reconocida: $1"
@@ -153,141 +179,3 @@ case "${1:-}" in
         exit 1
         ;;
 esac
-
-echo "================================================================="
-echo "🟢 Instalando y Optimizando Node.js (LTS) para Debian Workstation"
-echo "================================================================="
-
-# ------------------------------------------------------------------------------
-# 4. ASEGURAR GESTOR MISE
-# ------------------------------------------------------------------------------
-if ! command -v mise &> /dev/null && [ ! -x "$USER_HOME/.local/bin/mise" ]; then
-    SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-    if [ -f "$SCRIPT_DIR/mise.sh" ]; then
-        echo "ℹ️ Mise no encontrado. Ejecutando instalador $SCRIPT_DIR/mise.sh..."
-        bash "$SCRIPT_DIR/mise.sh"
-    else
-        echo "❌ Error: 'mise' no está instalado. Por favor ejecuta ./mise.sh primero."
-        exit 1
-    fi
-fi
-
-# ------------------------------------------------------------------------------
-# 5. DEPENDENCIAS DEL SISTEMA (IDEMPOTENTE Y SIN SUDO INNECESARIO)
-# ------------------------------------------------------------------------------
-echo "ℹ️ [1/4] Verificando dependencias del sistema para módulos nativos (node-gyp)..."
-MISSING_PKGS=()
-for pkg in build-essential make curl python3; do
-    if ! dpkg -s "$pkg" &>/dev/null && ! command -v "$pkg" &>/dev/null; then
-        MISSING_PKGS+=("$pkg")
-    fi
-done
-
-if [ ${#MISSING_PKGS[@]} -gt 0 ]; then
-    echo "  📦 Instalando dependencias faltantes (${MISSING_PKGS[*]}) vía APT..."
-    if ! command -v sudo &>/dev/null && [ "$EUID" -ne 0 ]; then
-        echo "❌ Error: Se requieren permisos administrativos para instalar: ${MISSING_PKGS[*]}"
-        exit 1
-    fi
-    $SUDO apt-get update -qq
-    $SUDO apt-get install -y "${MISSING_PKGS[@]}"
-    echo "  ✅ Dependencias de sistema instaladas."
-else
-    echo "  ✅ Dependencias de compilación (build-essential, make, curl, python3) ya satisfechas."
-fi
-
-# ------------------------------------------------------------------------------
-# 6. INSTALACIÓN / CONFIGURACIÓN DE NODE.JS LTS VÍA MISE
-# ------------------------------------------------------------------------------
-echo "ℹ️ [2/4] Instalando / Verificando Node.js LTS vía Mise..."
-run_as_user mise use --global node@lts
-
-# ------------------------------------------------------------------------------
-# 7. ACTIVAR COREPACK (PNPM & YARN) Y REGENERAR SHIMS
-# ------------------------------------------------------------------------------
-echo "ℹ️ [3/4] Habilitando Corepack (pnpm y yarn) y regenerando shims..."
-run_as_user mise exec node@lts -- corepack enable 2>/dev/null || true
-run_as_user mise reshim 2>/dev/null || true
-
-# ------------------------------------------------------------------------------
-# 8. INTEGRACIÓN CON KDE PLASMA 6, SHELLS Y AUTOCOMPLETADOS
-# ------------------------------------------------------------------------------
-echo "ℹ️ [4/4] Configurando variables de entorno, sesión KDE y autocompletados..."
-
-ENV_DIR="$USER_HOME/.config/environment.d"
-BASHRC_D="$USER_HOME/.bashrc.d"
-BASH_COMPLETIONS_DIR="$USER_HOME/.local/share/bash-completion/completions"
-
-run_as_user mkdir -p "$ENV_DIR" "$BASHRC_D" "$BASH_COMPLETIONS_DIR"
-
-# 8.1. Integración con sesión gráfica KDE Plasma 6 (systemd user)
-cat << EOF | run_as_user tee "$ENV_DIR/10-nodejs.conf" > /dev/null
-# Node.js Environment Settings (KDE Plasma 6 + Wayland)
-COREPACK_ENABLE_DOWNLOAD_PROMPT=0
-JOBS=$NPROC
-npm_config_jobs=$NPROC
-EOF
-
-if command -v systemctl &>/dev/null; then
-    run_as_user systemctl --user import-environment COREPACK_ENABLE_DOWNLOAD_PROMPT JOBS npm_config_jobs 2>/dev/null || true
-fi
-if command -v dbus-update-activation-environment &>/dev/null; then
-    run_as_user dbus-update-activation-environment --systemd COREPACK_ENABLE_DOWNLOAD_PROMPT JOBS npm_config_jobs 2>/dev/null || true
-fi
-
-# 8.2. Shell Bash (predeterminada)
-cat << EOF | run_as_user tee "$BASHRC_D/nodejs.sh" > /dev/null
-# Node.js & Corepack Environment Settings
-export COREPACK_ENABLE_DOWNLOAD_PROMPT=0
-export JOBS=$NPROC
-export npm_config_jobs=$NPROC
-EOF
-
-# 8.3. Shell Zsh (compatibilidad condicional)
-if [ -f "$USER_HOME/.zshrc" ]; then
-    ZSHRC_D="$USER_HOME/.zshrc.d"
-    run_as_user mkdir -p "$ZSHRC_D"
-    cat << EOF | run_as_user tee "$ZSHRC_D/nodejs.zsh" > /dev/null
-# Node.js & Corepack Environment Settings
-export COREPACK_ENABLE_DOWNLOAD_PROMPT=0
-export JOBS=$NPROC
-export npm_config_jobs=$NPROC
-EOF
-fi
-
-# 8.4. Autocompletados para Bash
-if command -v mise &>/dev/null || [ -x "$USER_HOME/.local/bin/mise" ]; then
-    run_as_user mise exec node@lts -- npm completion 2>/dev/null | run_as_user tee "$BASH_COMPLETIONS_DIR/npm" > /dev/null || true
-    run_as_user mise exec node@lts -- pnpm completion bash 2>/dev/null | run_as_user tee "$BASH_COMPLETIONS_DIR/pnpm" > /dev/null || true
-fi
-
-# 8.5. Autocompletados para Zsh (si existe ~/.zshrc)
-if [ -f "$USER_HOME/.zshrc" ]; then
-    ZSH_COMPLETIONS_DIR="$USER_HOME/.local/share/zsh/site-functions"
-    ZFUNC_DIR="$USER_HOME/.zfunc"
-    run_as_user mkdir -p "$ZSH_COMPLETIONS_DIR" "$ZFUNC_DIR"
-
-    if command -v mise &>/dev/null || [ -x "$USER_HOME/.local/bin/mise" ]; then
-        run_as_user mise exec node@lts -- pnpm completion zsh 2>/dev/null | run_as_user tee "$ZSH_COMPLETIONS_DIR/_pnpm" "$ZFUNC_DIR/_pnpm" > /dev/null || true
-    fi
-fi
-
-# ------------------------------------------------------------------------------
-# 9. RESUMEN FINAL
-# ------------------------------------------------------------------------------
-NODE_VER=$(run_as_user mise exec node@lts -- node --version 2>/dev/null || echo "instalado")
-NPM_VER=$(run_as_user mise exec node@lts -- npm --version 2>/dev/null || echo "instalado")
-PNPM_VER=$(run_as_user mise exec node@lts -- pnpm --version 2>/dev/null || echo "disponible vía corepack")
-YARN_VER=$(run_as_user mise exec node@lts -- yarn --version 2>/dev/null || echo "disponible vía corepack")
-
-echo "================================================================="
-echo "✅ Node.js LTS configurado con éxito para Debian Workstation y KDE Plasma 6:"
-echo "  • Node.js:      $NODE_VER (LTS)"
-echo "  • npm:          $NPM_VER"
-echo "  • pnpm:         $PNPM_VER (Corepack)"
-echo "  • yarn:         $YARN_VER (Corepack)"
-echo "  • Compilación:  node-gyp optimizado para $NPROC hilos paralelos"
-echo "  • Entorno KDE:  ~/.config/environment.d/10-nodejs.conf"
-echo "  • Shells:       Bash (predeterminada)$([ -f "$USER_HOME/.zshrc" ] && echo " & Zsh (compatible)") con autocompletados nativos"
-echo "  • Shims Mise:   $USER_HOME/.local/share/mise/shims"
-echo "================================================================="

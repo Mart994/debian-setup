@@ -1,19 +1,14 @@
-# 🐕 Golden Dog Linux — Asistente de Configuración (Debian 13 KDE Plasma)
+# Asistente de Configuración para Debian 13 KDE Plasma
 
-Este repositorio contiene una colección organizada, modular y automatizada de scripts para dejar a punto **Golden Dog Linux** (<https://goldendoglinux.org/>), una distribución minimalista basada en **Debian GNU/Linux 13 (Trixie)** con **KDE Plasma (Wayland)**, que incluye **Cockpit** y **UFW** preinstalados y configurados.
+## Créditos
 
-> [!TIP]
-> **¿Eres nuevo/a en Linux o buscas una guía sencilla sin tecnicismos?**
-> 👉 **[Lee aquí la Guía Fácil Paso a Paso (`Docs/guia_rapida_es.md`)](./Docs/guia_rapida_es.md)** con explicaciones claras para cualquier nivel.
+Basado en [Golden Dog Linux — Asistente de Configuración (Debian 13 KDE Plasma)](https://github.com/scaballeroq/GoldenDogLinux)
 
-> [!IMPORTANT]
-> **Apariencia de KDE 100% intacta:** Golden Dog Linux trae una personalización visual propia muy cuidada. Ninguno de los scripts de este repositorio modifica temas globales, colores, iconos, cursores, paneles, fondos de pantalla ni decoraciones de ventana de KDE Plasma.
+Este repositorio contiene una colección organizada, modular y automatizada de scripts para dejar a punto **Debian GNU/Linux 13 (Trixie)** con **KDE Plasma (Wayland)**.
 
 ---
 
-## 🚀 Inicio Rápido en 3 Pasos (Para Todos los Usuarios)
-
-Si acabas de instalar **Golden Dog Linux** en cualquier PC o portátil con procesador **AMD** o **Intel** _(tarjetas gráficas Nvidia excluidas)_:
+## Inicio Rápido
 
 ### 1. Abre la terminal e instala `git` y `just`
 
@@ -24,10 +19,10 @@ sudo apt update && sudo apt install -y git just
 ### 2. Descarga este proyecto
 
 ```bash
-mkdir -p ~/Workspace/Repositorios
-cd ~/Workspace/Repositorios
-git clone https://github.com/GoldendogLinux/GoldenDogLinux.git
-cd GoldenDogLinux
+mkdir -p ~/git
+cd ~/git
+git clone https://github.com/Mart994/debian-setup
+cd debian-setup
 ```
 
 ### 3. Ejecuta la configuración automática (o elige solo lo que necesites)
@@ -37,7 +32,7 @@ cd GoldenDogLinux
 just setup-all
 
 # Opción B: Configurar solo la base del sistema + multimedia + apps de escritorio (sin herramientas de programación)
-just post-install multimedia flatpak chrome kde-setup tuning security
+just post-install multimedia flatpak kde-setup tuning security
 ```
 
 Cuando termine, **reinicia tu ordenador** y tendrás todos los drivers, códecs multimedia, tienda de aplicaciones y optimizaciones listas.
@@ -54,20 +49,20 @@ Puedes instalar todo de golpe con `just setup-all` o ejecutar **solo la pieza qu
 | `just multimedia`     | Instala todos los códecs de vídeo/audio (**FFmpeg**, **GStreamer**), aceleración **VA-API** y miniaturas de vídeo en Dolphin.                                                  | `just multimedia-status`                |
 | `just kde-setup`      | Mejora **Dolphin** (vista detallada y miniaturas), añade el atajo `Ctrl+Alt+T` y menús de clic derecho (**sin tocar tu tema visual**).                                         | `just kde-status`                       |
 | `just flatpak`        | Configura el catálogo **Flathub** e instala utilidades base (**Flatseal**, **Warehouse**) para instalar apps como VLC, Spotify o LibreOffice.                                  | `just flatpak-status`                   |
-| `just chrome`         | Instala el navegador **Google Chrome** oficial con aceleración de vídeo Wayland.                                                                                               | `just chrome-status`                    |
 | `just firefox`        | Instala el navegador **Mozilla Firefox** oficial (`.deb` nativo en español).                                                                                                   | `just firefox-status`                   |
-| `just tuning`         | Acelera el sistema: memoria **ZRAM** al 50%, red **TCP BBR**, apagado rápido y exclusiones de carpetas pesadas en **KDE Baloo**.                                               | `just tuning-status`                    |
+| `just tuning`         | Acelera el sistema: memoria **ZRAM** al 50%, red **TCP BBR**, apagado rápido e indexación ligera en **KDE Baloo**.                                               | `just tuning-status`                    |
 | `just security`       | Configura el cortafuegos **UFW** nativo permitiendo **Cockpit** (`9090`), **KDE Connect**, contenedores **Podman** y máquinas virtuales **KVM**.                               | `just security-status`                  |
 | `just cockpit`        | Optimiza el panel web preinstalado **Cockpit** (`https://localhost:9090`), añade módulos extra (`podman`, `files`, `sosreport`) y activa ahorro de batería (`IdleTimeout=15`). | `just cockpit-status`                   |
 | `just shell`          | Instala herramientas modernas de terminal (`eza`, `bat`, `fzf`, `zoxide`, `btop`, `ripgrep`) y activa los atajos de `Bash.Setup`.                                              | `just shell-status`                     |
 | `just zsh`            | _(Opcional)_ Configura **Zsh** modular (`~/.zshrc.d`) con Powerline, resaltado de sintaxis y autosugerencias (`just zsh-default` para fijarlo).                                | `just zsh-status`                       |
-| `just kitty`          | Instala y configura la terminal **Kitty** acelerada por GPU con desenfoque Wayland y tema Catppuccin Mocha.                                                                    | `just kitty-status`                     |
+| `just kitty`          | Instala y configura la terminal **Kitty** acelerada por GPU con desenfoque Wayland y tema de colores propio.                                                                    | `just kitty-status`                     |
 | `just fonts`          | Instala las fuentes **Nerd Fonts** (`JetBrainsMono`, `FiraCode`, `CascadiaCode`, `Meslo`, `Hack`) para ver iconos en la terminal.                                              | `just fonts-status`                     |
 | `just fastfetch`      | Configura el resumen visual del sistema (**Fastfetch** — escribe `ff` en la terminal para verlo).                                                                              | `just fastfetch-status`                 |
-| `just languages`      | _(Para desarrolladores)_ Instala **Mise**, **Node.js LTS**, **Python + uv**, **Rust** y **OpenJDK 21**.                                                                        | `just languages-status`                 |
+| `just languages`      | _(Para desarrolladores)_ Instala **Node.js LTS** (nvm), **Python + uv**, **Rust** y **OpenJDK 21**.                                                                        | `just languages-status`                 |
 | `just git-setup`      | _(Para desarrolladores)_ Instala y configura **Git**, **Git-Delta**, **Lazygit** y **GitHub CLI (`gh`)**.                                                                      | `just git-status`                       |
 | `just ides`           | _(Para desarrolladores)_ Instala **Visual Studio Code**, **Zed**, **Claude Code** y **OpenCode AI**.                                                                           | `just ides-status`                      |
 | `just podman-setup`   | _(Para desarrolladores)_ Configura contenedores **Podman Rootless** y servicios **Quadlets** de systemd.                                                                       | `just podman-status`                    |
+| `just docker`         | _(Opcional)_ Instala **Docker Engine** oficial (compose y buildx) junto a Podman.                                                                                              | `just docker-status`                    |
 | `just virtualization` | _(Avanzado)_ Configura máquinas virtuales **KVM/QEMU** con **Virt-Manager** y **Cockpit Machines**.                                                                            | `just virtualization-status`            |
 
 ---
@@ -83,7 +78,7 @@ Toda la documentación está disponible en español e inglés dentro de la carpe
 5. 🐚 **[Terminal, Atajos y Funciones (`Bash.Setup`)](./Docs/bash_es.md)**
 6. 🐙 **[Control de Versiones (Git, Delta, Lazygit, GitHub CLI)](./Docs/git_es.md)**
 7. 💻 **[Entornos de Desarrollo e IA (VS Code, Zed, Claude Code y OpenCode)](./Docs/ide_es.md)**
-8. 🐍 **[Lenguajes de Programación (Mise, Node, Python, Rust, Java)](./Docs/languages_es.md)**
+8. 🐍 **[Lenguajes de Programación (Node, Python, Rust, Java)](./Docs/languages_es.md)**
 9. 🧪 **[Guía Práctica de Proyectos Python con `uv` (`py-project`)](./Docs/python_uv_es.md)**
 10. 🐳 **[Contenedores Podman Rootless y Quadlets](./Docs/podman_es.md)**
 11. 🖥️ **[Virtualización KVM/QEMU con Virt-Manager y Cockpit](./Docs/virtualizacion_es.md)**
@@ -92,9 +87,10 @@ Toda la documentación está disponible en español e inglés dentro de la carpe
 
 ## 📂 Organización Técnica del Repositorio
 
-- **[`Setup/`](./Setup/)**: Scripts independientes de sistema, hardware (`amd-setup.sh`, `intel-setup.sh`), escritorio (`kde-settings.sh`, `kitty.sh`, `fastfetch.sh`, `fonts.sh`), shell (`shell.sh`, `zsh-setup.sh`, `starship.sh`), navegadores (`chrome.sh`, `firefox.sh`), multimedia (`multimedia.sh`, `flatpak.sh`, `yt-dlp-setup.sh`), rendimiento (`debian-tuning.sh`, `zram-setup.sh`) y seguridad/administración (`seguridad.sh`, `cockpit.sh`).
-- **[`Bash.Setup/`](./Bash.Setup/)**: Configuración modular para **Bash** (`~/.bashrc.d`) y **Zsh** (`~/.zshrc.d`) con atajos útiles (`aliases.sh`, `functions.sh`, `kde_settings.sh`, `podman-functions.sh`, `rclone_aliases.sh`, `yt-dlp_aliases.sh`).
-- **[`ProgrammingLanguages/`](./ProgrammingLanguages/)**: Gestión limpia de runtimes con `mise.sh`, proyectos Python aislados con `uv` (`python.sh`, `python-uv-init.sh`), `nodejs.sh`, `rust.sh` (con `mold` y `sccache`) y `java.sh` (OpenJDK 21 + Maven/Gradle).
+- **[`Setup/`](./Setup/)**: Scripts independientes de sistema, hardware (`amd-setup.sh`, `intel-setup.sh`), escritorio (`kde-settings.sh`, `kitty.sh`, `fastfetch.sh`, `fonts.sh`), shell (`shell.sh`, `zsh-setup.sh`), navegador (`firefox.sh`), multimedia (`multimedia.sh`, `flatpak.sh`), rendimiento (`debian-tuning.sh`, `zram-setup.sh`) y seguridad/administración (`seguridad.sh`, `cockpit.sh`).
+- **[`Bash.Setup/`](./Bash.Setup/)**: Configuración modular para **Bash** (`~/.bashrc.d`) y **Zsh** (`~/.zshrc.d`) con atajos útiles (`aliases.sh`, `functions.sh`, `podman-functions.sh`).
+- **[`ProgrammingLanguages/`](./ProgrammingLanguages/)**: Node.js con nvm (`nodejs.sh`), proyectos Python aislados con `uv` (`python.sh`, `python-uv-init.sh`), `nodejs.sh`, `rust.sh` (con `mold` y `sccache`) y `java.sh` (OpenJDK 21 + Maven/Gradle).
 - **[`IDE/`](./IDE/)**: Instaladores y actualizadores para `git.sh`, `vscode.sh`, `zed.sh`, `claude.sh` y `opencode.sh`.
 - **[`Podman/`](./Podman/)**: Ecosistema de contenedores rootless con Quadlets de systemd, plantillas de proyectos y el asistente `podman-utils`.
+- **[`Docker/`](./Docker/)**: Instalador opcional de **Docker Engine** (`docker.sh`) que convive con Podman.
 - **[`Virtualizacion/`](./Virtualizacion/)**: Aprovisionamiento de KVM/QEMU, Libvirt, aceleración 3D VirGL, Polkit sin contraseña e integración con Cockpit y UFW.

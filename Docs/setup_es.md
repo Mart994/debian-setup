@@ -28,9 +28,9 @@ just zram-status           # Comprueba la memoria swap comprimida ZRAM (50% de R
 
 ---
 
-## 2. Entorno de Terminal y Shell (`shell.sh`, `zsh-setup.sh`, `starship.sh`, `fastfetch.sh`, `fonts.sh` y `kitty.sh`)
+## 2. Entorno de Terminal y Shell (`shell.sh`, `zsh-setup.sh`, `fastfetch.sh`, `fonts.sh` y `kitty.sh`)
 
-Instala utilidades modernas de consola, tipografías para desarrollo, Zsh opcional, el prompt Starship y el emulador Kitty acelerado por GPU.
+Instala utilidades modernas de consola, tipografías para desarrollo, Zsh opcional y el emulador Kitty acelerado por GPU.
 
 ### Utilidades Modernas de Terminal (`shell.sh` y `zsh-setup.sh`)
 Se instalan alternativas modernas a comandos clásicos y utilidades base:
@@ -45,13 +45,14 @@ Se instalan alternativas modernas a comandos clásicos y utilidades base:
 - `btop` (monitor de recursos del sistema)
 - `curl`, `git` y `jq` (herramientas de red y JSON)
 
-Si deseas usar **Zsh** en lugar de Bash, `just zsh` configura `~/.zshrc` con tema Powerline, resaltado de sintaxis y autosugerencias (y `just zsh-default` lo fija como shell predeterminada). Para **Starship**, ejecuta `./Setup/starship.sh` la primera vez para instalar el binario y `just starship` / `just starship-disable` para activarlo o desactivarlo.
+Si deseas usar **Zsh** en lugar de Bash, `just zsh` configura `~/.zshrc` con tema Powerline, resaltado de sintaxis y autosugerencias (y `just zsh-default` lo fija como shell predeterminada).
 
 ### Kitty Terminal Acelerada por GPU
 Configura Kitty con:
-- Opacidad al 75% con desenfoque de fondo (*blur 32*) acelerado por GPU Mesa (AMD/Intel).
-- Esquema de color Catppuccin Mocha (`#181825`).
-- Tipografía JetBrainsMono Nerd Font.
+- Tema de colores propio (`~/.config/kitty/current-theme.conf`) y JetBrainsMono Nerd Font Mono con ligaduras.
+- Opacidad al 75% con desenfoque de fondo (*blur 50*), pestañas estilo *fade* y clic derecho para pegar.
+- Historial de 10000 líneas, `Ctrl+Shift+T` (pestaña en la misma carpeta), `Alt+1..5` y `Ctrl +/-/0` (tamaño de letra).
+- Si ya tenías configuración distinta, se guarda como `kitty.conf.bak.FECHA`.
 - Atajo global `Ctrl+Alt+T` en KDE Plasma 6 y menú contextual en Dolphin (*"Abrir en Kitty"*).
 
 ### Fuentes de Desarrollo (Nerd Fonts)
@@ -77,10 +78,8 @@ Muestra información estética del hardware y sistema (`ff` o `fastfetch`). Sopo
 
 ## 4. Navegadores, Multimedia y Software Desacoplado
 
-- **Google Chrome** (`chrome.sh`): Repositorio oficial de Google con optimización Wayland (`--ozone-platform-hint=auto` y aceleración VA-API).
 - **Mozilla Firefox** (`firefox.sh`): Paquete nativo `.deb` oficial de Mozilla (con localización `firefox-l10n-es-es`) y APT Pin-Priority 1000, eliminando Firefox ESR.
-- **Descargador `yt-dlp`** (`yt-dlp-setup.sh`): Instala `yt-dlp`, `ffmpeg`, `aria2`, `python3-mutagen` y configura `deno` vía Mise para descargas de vídeo/audio sin bloqueos.
-- **Flatpak** (`flatpak.sh`): Catálogo modular de 22 aplicaciones con integración en KDE Discover (ver [guía de aplicaciones Flatpak](./apps_es.md)).
+- **Flatpak** (`flatpak.sh`): Catálogo modular de 21 aplicaciones con integración en KDE Discover (ver [guía de aplicaciones Flatpak](./apps_es.md)).
 - **Cockpit Web Console** (`cockpit.sh`): Ya viene preinstalado en Golden Dog Linux; este gestor añade los módulos complementarios (`cockpit-podman`, `cockpit-files`, `cockpit-sosreport`), optimiza `/etc/cockpit/cockpit.conf` (`IdleTimeout=15`, orígenes locales/LAN) y mantiene activación bajo demanda por `cockpit.socket` en `https://localhost:9090` (soporta `--open`, `--client`, `--start`, `--stop`, `--restart`, `--disable`).
 
 ---
@@ -98,16 +97,12 @@ just zram                # Configura memoria swap comprimida ZRAM (50% RAM)
 just security            # Configura cortafuegos UFW y red para contenedores/VMs
 just shell               # Instala herramientas CLI modernas y enlaza Bash.Setup
 just zsh                 # Configura entorno Zsh modular (just zsh-default para fijarlo)
-just starship            # Activa Starship prompt (ejecuta ./Setup/starship.sh para instalar)
 just kitty               # Configura terminal Kitty acelerada por GPU
 just fonts               # Instala fuentes Nerd Fonts
 just fastfetch           # Configura banner estético Fastfetch
 just multimedia          # Instala códecs GStreamer/FFmpeg, VA-API y Flathub
-just yt-dlp              # Configura yt-dlp + FFmpeg + Deno
 just flatpak             # Instala utilidades base Flatpak (Flatseal y Warehouse)
-just chrome              # Instala Google Chrome oficial
 just firefox             # Instala Firefox nativo (.deb)
-just kodi                # Instala centro multimedia Kodi vía APT
 just cockpit             # Configura Cockpit Web Console (just cockpit-open para abrir)
 just update              # Actualiza todo el sistema Debian vía APT
 ```

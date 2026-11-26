@@ -4,15 +4,15 @@
 # =============================================================================
 
 # Instala todo el entorno por defecto (Auto-detección de CPU AMD/Intel)
-setup-all: post-install multimedia flatpak chrome tuning kde-setup shell security fonts fastfetch kitty ides git-setup languages podman-setup
+setup-all: post-install multimedia flatpak tuning kde-setup shell security fonts fastfetch kitty ides git-setup languages podman-setup
     @echo "🚀 Entorno completo de Golden Dog Linux (KDE Plasma Wayland) configurado. Por favor, reinicia el sistema."
 
 # Perfil completo para equipos AMD (Sobremesa o Portátil)
-setup-amd: post-install-amd multimedia flatpak chrome tuning kde-setup shell security fonts fastfetch kitty ides git-setup languages podman-setup
+setup-amd: post-install-amd multimedia flatpak tuning kde-setup shell security fonts fastfetch kitty ides git-setup languages podman-setup
     @echo "🚀 Entorno AMD (Golden Dog Linux KDE) configurado con éxito. Por favor, reinicia el sistema."
 
 # Perfil completo para equipos Intel (Sobremesa o Portátil)
-setup-intel: post-install-intel multimedia flatpak chrome tuning kde-setup shell security fonts fastfetch kitty ides git-setup languages podman-setup
+setup-intel: post-install-intel multimedia flatpak tuning kde-setup shell security fonts fastfetch kitty ides git-setup languages podman-setup
     @echo "🚀 Entorno Intel (Golden Dog Linux KDE) configurado con éxito. Por favor, reinicia el sistema."
 
 # Alias de compatibilidad para Portátil/Sobremesa AMD e Intel
@@ -110,18 +110,6 @@ zsh-status:
 zsh-default:
     ./Setup/zsh-setup.sh --default-shell
 
-# Starship Prompt moderno (Instalar / Activar)
-starship:
-    ./Setup/starship.sh --enable
-
-# Desactivar Starship y restaurar prompt nativo
-starship-disable:
-    ./Setup/starship.sh --disable
-
-# Estado de Starship prompt
-starship-status:
-    ./Setup/starship.sh --status
-
 # Suite de Fuentes Nerd Fonts completas (JetBrainsMono, FiraCode, CascadiaCode, Meslo, Hack)
 fonts *args:
     ./Setup/fonts.sh {{args}}
@@ -153,14 +141,6 @@ multimedia *args:
 # Diagnóstico y estado de códecs multimedia y aceleración VA-API
 multimedia-status:
     ./Setup/multimedia.sh --status
-
-# Descargador y stack multimedia yt-dlp + FFmpeg + Deno JS engine
-yt-dlp *args:
-    ./Setup/yt-dlp-setup.sh {{args}}
-
-# Diagnóstico y estado del entorno multimedia yt-dlp
-yt-dlp-status:
-    ./Setup/yt-dlp-setup.sh --status
 
 # =============================================================================
 # RED, SEGURIDAD Y FIREWALL (UFW)
@@ -198,14 +178,6 @@ flatpak-update:
 flatpak-clean:
     ./Setup/flatpak.sh --clean
 
-# Navegador Google Chrome oficial (Instalación, actualización u optimización Wayland)
-chrome *args:
-    ./Setup/chrome.sh {{args}}
-
-# Diagnóstico y estado de Google Chrome, repositorio oficial y Wayland
-chrome-status:
-    ./Setup/chrome.sh --status
-
 # Navegador Firefox nativo (.deb oficial de Mozilla)
 firefox *args:
     ./Setup/firefox.sh {{args}}
@@ -213,10 +185,6 @@ firefox *args:
 # Diagnóstico y estado de Mozilla Firefox nativo y repositorio oficial
 firefox-status:
     ./Setup/firefox.sh --status
-
-# Centro Multimedia (Kodi + complementos de streaming)
-kodi:
-    sudo apt-get install -y kodi kodi-inputstream-adaptive kodi-inputstream-rtmp
 
 # Actualización completa del sistema Debian vía APT
 update:
@@ -259,34 +227,21 @@ git-status:
     ./IDE/git.sh --status
 
 # =============================================================================
-# GESTORES DE RUNTIMES
-# =============================================================================
-
-# Gestor de versiones Mise (Instalación, actualización u opciones)
-mise *args:
-    ./ProgrammingLanguages/mise.sh {{args}}
-
-# Diagnóstico y estado de Mise y runtimes de desarrollo
-mise-status:
-    ./ProgrammingLanguages/mise.sh --status
-
-# =============================================================================
 # LENGUAJES DE PROGRAMACIÓN
 # =============================================================================
 
 # Todos los lenguajes
-languages: mise node python rust java
+languages: node python rust java
     @echo "✅ Lenguajes instalados."
 
 # Diagnóstico de todos los lenguajes y runtimes
 languages-status:
-    ./ProgrammingLanguages/mise.sh --status
     ./ProgrammingLanguages/nodejs.sh --status
     ./ProgrammingLanguages/python.sh --status
     ./ProgrammingLanguages/rust.sh --status
     ./ProgrammingLanguages/java.sh --status
 
-# Node.js LTS
+# Node.js LTS (vía nvm)
 node *args:
     ./ProgrammingLanguages/nodejs.sh {{args}}
 
@@ -357,3 +312,15 @@ podman-quadlets:
 podman-status:
     ./Podman/install/podman-install.sh --status
     ./Podman/lib/podman-utils.sh doctor
+
+# =============================================================================
+# DOCKER (OPCIONAL, CONVIVE CON PODMAN)
+# =============================================================================
+
+# Docker Engine desde el repositorio oficial (añade tu usuario al grupo docker)
+docker *args:
+    ./Docker/docker.sh {{args}}
+
+# Estado de Docker Engine
+docker-status:
+    ./Docker/docker.sh --status

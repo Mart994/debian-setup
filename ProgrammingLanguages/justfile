@@ -1,22 +1,17 @@
 # ProgrammingLanguages Sub-Justfile - Debian Workstation (KDE Plasma 6)
 
 # Instalar todos los lenguajes y runtimes
-languages: mise node python rust java
+languages: node python rust java
     @echo "✅ Todos los lenguajes han sido instalados correctamente."
 
 # Diagnóstico de todos los lenguajes y runtimes
 languages-status:
-    ./mise.sh --status
     ./nodejs.sh --status
     ./python.sh --status
     ./rust.sh --status
     ./java.sh --status
 
-# Gestor de versiones Mise
-mise *args:
-    ./mise.sh {{args}}
-
-# Node.js LTS & pnpm vía Mise
+# Node.js LTS vía nvm (+ pnpm/yarn con Corepack)
 node *args:
     ./nodejs.sh {{args}}
 

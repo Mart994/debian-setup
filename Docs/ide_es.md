@@ -80,22 +80,21 @@ Instala el asistente de programación en terminal **Claude Code** con el instala
 
 ## 4. OpenCode AI CLI (`IDE/opencode.sh`)
 
-Instala y gestiona el asistente de programación en terminal **OpenCode AI** dentro de tu usuario usando **Mise** (un gestor moderno de herramientas):
+Instala el asistente de programación en terminal **OpenCode AI** con su instalador oficial (`https://opencode.ai/install`), sin permisos de administrador:
 
 * **Qué hace por debajo**:
-  - Si `mise` no está instalado todavía, ejecuta automáticamente `../ProgrammingLanguages/mise.sh` para instalarlo.
-  - Instala `opencode@latest` (o la versión que elijas) de forma global en Mise (`mise use --global`).
-  - Limpia binarios antiguos (`~/.opencode/bin/opencode`, `~/.local/bin/opencode`, `~/.bashrc.d/opencode.sh`, `~/.zshrc.d/opencode.zsh`) para evitar conflictos de `PATH`.
-  - Propaga el `PATH` de Mise a KDE Plasma 6 mediante `~/.config/environment.d/10-opencode.conf`, `systemctl --user` y `dbus`.
+  - Instala el binario en `~/.opencode/bin/opencode` con `--no-modify-path` (no toca `~/.bashrc` ni `~/.zshrc`) y lo enlaza en `~/.local/bin/opencode`.
+  - `--update` usa `opencode upgrade`.
+  - Avisa si queda una instalación antigua hecha con mise.
 
 * **Comandos disponibles**:
   ```bash
-  just opencode                         # Instala OpenCode vía Mise (-i / --install)
-  ./IDE/opencode.sh --version 1.18.13   # Instala una versión concreta (-v o pasando la versión directa)
-  ./IDE/opencode.sh --update            # Actualiza OpenCode a la última versión (-u)
-  ./IDE/opencode.sh --force             # Fuerza la reinstalación (-f)
-  ./IDE/opencode.sh --status            # Diagnóstico de Mise y OpenCode (-s)
-  ./IDE/opencode.sh --uninstall         # Desinstala OpenCode conservando tu configuración (-r)
+  just opencode                         # Instala OpenCode (idempotente)
+  ./IDE/opencode.sh --version 1.0.180   # Instala una versión concreta (-v)
+  ./IDE/opencode.sh --update            # Actualiza OpenCode (-u)
+  ./IDE/opencode.sh --force             # Reinstala la última versión (-f)
+  ./IDE/opencode.sh --status            # Versión y rutas (-s)
+  ./IDE/opencode.sh --uninstall         # Desinstala conservando tu configuración (-r)
   ./IDE/opencode.sh --help              # Muestra la ayuda (-h)
   ```
 

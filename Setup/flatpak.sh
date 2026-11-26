@@ -94,7 +94,6 @@ APPS_CATALOG=(
     "com.obsproject.Studio|OBS Studio|multimedia|0|Grabación y streaming con soporte Wayland PipeWire y códecs aislados"
     "org.kde.kdenlive|Kdenlive|multimedia|0|Editor y montador de vídeo no lineal profesional (FFmpeg / MLT)"
     "org.shotcut.Shotcut|Shotcut|multimedia|0|Editor de vídeo profesional no lineal con códecs completos"
-    "tv.kodi.Kodi|Kodi Media Center|multimedia|0|Centro multimedia avanzado para streaming y reproducción local"
     "com.stremio.Stremio|Stremio|multimedia|0|Plataforma moderna de agregación de contenido multimedia y streaming"
     "org.audacityteam.Audacity|Audacity|multimedia|0|Editor y grabador de audio profesional multi-pista"
     "com.spotify.Client|Spotify|multimedia|0|Cliente oficial de reproducción de música en streaming"
@@ -169,7 +168,6 @@ resolve_app_id() {
         obs|obs-studio) echo "com.obsproject.Studio" ;;
         kdenlive) echo "org.kde.kdenlive" ;;
         shotcut) echo "org.shotcut.Shotcut" ;;
-        kodi) echo "tv.kodi.Kodi" ;;
         stremio) echo "com.stremio.Stremio" ;;
         audacity) echo "org.audacityteam.Audacity" ;;
         spotify) echo "com.spotify.Client" ;;

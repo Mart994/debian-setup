@@ -97,3 +97,20 @@ Todos estos scripts crean automáticamente la red `dev-net`, usan `--replace` y 
 * **Browserless** (`podman-browserless.sh`): Puerto `3003` (`BROWSERLESS_PORT`), token `devtoken` (`BROWSERLESS_TOKEN`), usa `/dev/dri` si existe.
 * **WordPress** (`podman-wordpress.sh`): `http://localhost:8080` (`WORDPRESS_PORT`), conectado por defecto a `mysql-dev:3306` (`root`/`root`, BD `wordpress`).
 * **Storybook** (`podman-storybook.sh`): `http://localhost:6006` (`STORYBOOK_PORT`).
+
+---
+
+## Docker Engine como opción (`Docker/docker.sh`)
+
+Si prefieres Docker, puedes instalarlo junto a Podman desde el repositorio oficial de Docker:
+
+```bash
+just docker            # Instala docker-ce, compose y buildx y añade tu usuario al grupo 'docker'
+just docker-status     # Versiones, servicio, grupo y DOCKER_HOST
+just docker --update   # Actualiza Docker
+just docker --uninstall
+```
+
+* **Convivencia con Podman**: al instalar Docker se retira el paquete `podman-docker` (ambos dan el comando `docker`) y `DOCKER_HOST` deja de apuntar al socket de Podman. El comando `podman`, los Quadlets y los servicios de esta guía siguen funcionando igual.
+* **Grupo `docker`**: permite usar `docker` sin `sudo` (cierra sesión tras instalar). Equivale a acceso de administrador.
+* **Cortafuegos**: los puertos publicados con `docker run -p` se saltan las reglas de UFW. Para exponer un servicio solo en tu equipo usa `-p 127.0.0.1:PUERTO:PUERTO`.

@@ -14,7 +14,7 @@
 #       * Integración de FZF (Ctrl+R, Ctrl+T, Alt+C) y Zoxide (smart cd).
 #   - Estructura modular en ~/.zshrc.d/:
 #       * Enlaces simbólicos a los módulos de Bash.Setup/*.sh.
-#       * Módulos dedicados: java.zsh, mise.zsh, nodejs.zsh, podman.zsh, python.zsh, virtualization.zsh.
+#       * Módulos dedicados: java.zsh, nodejs.zsh, podman.zsh, python.zsh, virtualization.zsh.
 #   - Opciones CLI: --status / -s, --default-shell / -d, --help / -h.
 # ==============================================================================
 
@@ -81,7 +81,7 @@ Características configuradas:
   • Resaltado y Suger:   zsh-syntax-highlighting y zsh-autosuggestions nativos de Debian.
   • Búsqueda y Naveg:    FZF (Ctrl+R para historial, Ctrl+T para archivos) y Zoxide (comando 'z').
   • Arquitectura:        Carga modular en ~/.zshrc.d/ vinculada a Bash.Setup/.
-  • Runtimes:            Integración con Mise, Python ('uv'), Node.js, OpenJDK y Podman rootless.
+  • Runtimes:            Integración con nvm, Python ('uv'), Node.js, OpenJDK y Podman rootless.
 EOF
 }
 
@@ -357,15 +357,8 @@ export MAVEN_ARGS="-T 1C"
 export MAVEN_OPTS="-Xms512m -Xmx4096m -XX:+UseG1GC"
 EOF
 
-    # 5.2. Mise
-    cat << 'EOF' | run_as_user tee "$ZSHRC_D/mise.zsh" > /dev/null
-# =============================================================================
-# MISE VERSION MANAGER (Zsh Shell Activation)
-# =============================================================================
-if [ -x "$HOME/.local/bin/mise" ] || command -v mise &>/dev/null; then
-    eval "$(mise activate zsh)"
-fi
-EOF
+    # 5.2. Mise (eliminado del repositorio: se borra el módulo heredado si existe)
+    run_as_user rm -f "$ZSHRC_D/mise.zsh"
 
     # 5.3. Node.js
     cat << 'EOF' | run_as_user tee "$ZSHRC_D/nodejs.zsh" > /dev/null
@@ -379,8 +372,10 @@ EOF
 
     # 5.4. Podman
     cat << 'EOF' | run_as_user tee "$ZSHRC_D/podman.zsh" > /dev/null
-# Podman Docker API Integration
-export DOCKER_HOST="unix:///run/user/${UID:-$(id -u)}/podman/podman.sock"
+# Podman Docker API Integration (solo si Docker Engine no está instalado)
+if [ -z "${DOCKER_HOST:-}" ] && [ ! -S /var/run/docker.sock ]; then
+    export DOCKER_HOST="unix:///run/user/${UID:-$(id -u)}/podman/podman.sock"
+fi
 
 # PATH para utilidades de usuario
 if [ -d "$HOME/.local/bin" ] && [[ ":$PATH:" != *":$HOME/.local/bin:"* ]]; then
@@ -401,7 +396,7 @@ EOF
 export LIBVIRT_DEFAULT_URI="qemu:///system"
 EOF
 
-    echo "  ✅ Módulos .zsh creados (java, mise, nodejs, podman, python, virtualization)."
+    echo "  ✅ Módulos .zsh creados (java, nodejs, podman, python, virtualization)."
 
     echo ""
     show_status

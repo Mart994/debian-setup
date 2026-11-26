@@ -195,6 +195,10 @@ install_packages() {
     # - crun: runtime OCI nativo en C ultrarrápido y bajo consumo de memoria
     # - catatonit: init subreaper para contenedores
     for pkg in podman podman-docker passt netavark aardvark-dns crun catatonit uidmap dbus-user-session slirp4netns fuse-overlayfs; do
+        # podman-docker choca con Docker Engine (Docker/docker.sh): si está instalado, se omite
+        if [ "$pkg" = "podman-docker" ] && dpkg -s docker-ce-cli &>/dev/null; then
+            continue
+        fi
         if ! dpkg -s "$pkg" &>/dev/null; then
             missing_pkgs+=("$pkg")
         fi
@@ -414,17 +418,22 @@ enable_podman_socket() {
 configure_docker_host() {
     log_info "Configurando DOCKER_HOST para KDE Plasma 6 y Shells (Bash / Zsh)..."
     local socket_path="/run/user/$(id -u)/podman/podman.sock"
-    local export_line="export DOCKER_HOST=\"unix://$socket_path\""
-
-    # 10.1. Sesión gráfica Wayland / KDE Plasma 6 (environment.d + propagación en caliente)
-    mkdir -p "$HOME/.config/environment.d"
-    cat <<EOF > "$HOME/.config/environment.d/10-podman.conf"
+    # Si Docker Engine está instalado, 'docker' debe hablar con Docker, no con Podman
+    local export_line="[ -S /var/run/docker.sock ] || export DOCKER_HOST=\"unix://$socket_path\""
+    if dpkg -s docker-ce &>/dev/null; then
+        log_info "Docker Engine instalado: se omite DOCKER_HOST de Podman en la sesión KDE."
+        rm -f "$HOME/.config/environment.d/10-podman.conf"
+    else
+        # 10.1. Sesión gráfica Wayland / KDE Plasma 6 (environment.d + propagación en caliente)
+        mkdir -p "$HOME/.config/environment.d"
+        cat <<EOF > "$HOME/.config/environment.d/10-podman.conf"
 DOCKER_HOST=unix://$socket_path
 EOF
-    export DOCKER_HOST="unix://$socket_path"
-    systemctl --user import-environment DOCKER_HOST 2>/dev/null || true
-    if command -v dbus-update-activation-environment &>/dev/null; then
-        dbus-update-activation-environment --systemd DOCKER_HOST 2>/dev/null || true
+        export DOCKER_HOST="unix://$socket_path"
+        systemctl --user import-environment DOCKER_HOST 2>/dev/null || true
+        if command -v dbus-update-activation-environment &>/dev/null; then
+            dbus-update-activation-environment --systemd DOCKER_HOST 2>/dev/null || true
+        fi
     fi
 
     # 10.2. Integración modular Bash (~/.bashrc.d/podman.sh) - PREDETERMINADO

@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# kitty.sh - Instalación y Configuración Estética de Kitty Terminal para Debian 13
-# Entorno: KDE Plasma 6 (Wayland) + Modo Oscuro Catppuccin Mocha
+# kitty.sh - Instalación y Configuración de Kitty Terminal para Debian 13
+# Entorno: KDE Plasma 6 (Wayland)
 # ==============================================================================
 # Características configuradas:
-# - Esquema de color oscuro moderno (Catppuccin Mocha)
-# - Opacidad/Transparencia (75%) con desenfoque (blur 32) nativo en Wayland / KWin
-# - Tipografía JetBrainsMono Nerd Font (ligaduras completas y símbolos glyphs)
-# - Barra de pestañas estilo Powerline inclinada (slanted)
-# - Cursor tipo barra (beam) con estela de movimiento suave (cursor_trail)
-# - Control dinámico de opacidad, navegación de pestañas y splits con atajos
-# - Integración completa con Dolphin (KIO Servicemenus) y atajo global KDE Ctrl+Alt+T
+# - Tema de colores propio en ~/.config/kitty/current-theme.conf
+# - Opacidad 75% con desenfoque (blur 50) nativo en Wayland / KWin
+# - JetBrainsMono Nerd Font Mono con ligaduras
+# - Pestañas estilo "fade", clic derecho pega, campana activa
+# - Historial de 10000 líneas, atajos de pestañas y tamaño de letra
+# - Respaldo con fecha de la configuración previa si cambia
+# - Integración con Dolphin (KIO Servicemenus) y atajo global KDE Ctrl+Alt+T
 # ==============================================================================
 
 set -euo pipefail
@@ -57,18 +57,19 @@ Uso:
   $0 [OPCIÓN]
 
 Opciones:
-  (sin argumentos)      Instala Kitty vía APT, genera configuración estética Catppuccin Mocha
+  (sin argumentos)      Instala Kitty vía APT, genera la configuración (kitty.conf + tema)
                         y configura la integración con KDE Plasma 6 (atajo Ctrl+Alt+T y Dolphin).
   --config-only         Aplica la configuración de Kitty e integración KDE sin ejecutar APT.
   --status, -s          Muestra el estado de instalación de Kitty, fuentes e integración en KDE.
   --help, -h            Muestra este mensaje de ayuda.
 
 Características aplicadas:
-  • Tema:             Catppuccin Mocha con fondo oscuro (#181825).
-  • Tipografía:       JetBrainsMono Nerd Font (ligaduras activas).
-  • Efectos Wayland:  Opacidad 75% con desenfoque (blur 32) acelerado por GPU (Mesa).
-  • Cursor & Pestañas: Cursor beam con estela suave (cursor_trail) y pestañas powerline slanted.
+  • Tema:             Colores propios (current-theme.conf, fondo #1e1c44).
+  • Tipografía:       JetBrainsMono Nerd Font Mono (ligaduras activas).
+  • Efectos Wayland:  Opacidad 75% con desenfoque (blur 50).
+  • Pestañas:         Estilo fade; Ctrl+Shift+T abre una pestaña en la misma carpeta.
   • Integración KDE:  Terminal predeterminada, atajo global Ctrl+Alt+T y menú contextual en Dolphin.
+  • Respaldo:         Si ya hay configuración distinta se guarda como *.bak.FECHA.
 EOF
 }
 
@@ -135,144 +136,81 @@ fi
 echo "⚙️ [2/4] Preparando directorios de configuración..."
 run_as_user mkdir -p "$USER_HOME/.config/kitty"
 
-if [ -f "$USER_HOME/.config/kitty/kitty.conf" ]; then
-    run_as_user cp -n "$USER_HOME/.config/kitty/kitty.conf" "$USER_HOME/.config/kitty/kitty.conf.bak" 2>/dev/null || true
-fi
+KITTY_DIR="$USER_HOME/.config/kitty"
+STAMP=$(date +%Y%m%d-%H%M%S)
 
-# 3. Generar kitty.conf con tema Catppuccin Mocha, opacidad y efectos
-echo "🎨 [3/4] Generando configuración optimizada para KDE Plasma 6 (Wayland)..."
-cat <<'EOF' | run_as_user tee "$USER_HOME/.config/kitty/kitty.conf" > /dev/null
+# Escribe un archivo de configuración; si ya existe con otro contenido, lo respalda
+write_config() {
+    local dest="$1" tmp
+    tmp=$(mktemp)
+    cat > "$tmp"
+    if [ -f "$dest" ] && ! cmp -s "$tmp" "$dest"; then
+        run_as_user cp "$dest" "$dest.bak.$STAMP"
+        echo "   💾 Respaldo: $dest.bak.$STAMP"
+    fi
+    if [ -f "$dest" ] && cmp -s "$tmp" "$dest"; then
+        echo "   ✅ Sin cambios: $dest"
+    else
+        run_as_user tee "$dest" < "$tmp" > /dev/null
+        echo "   ✅ Escrito: $dest"
+    fi
+    rm -f "$tmp"
+}
+
+# 3. Generar kitty.conf y el tema de colores
+echo "🎨 [3/4] Generando configuración de Kitty..."
+write_config "$KITTY_DIR/kitty.conf" <<'EOF'
 # =============================================================================
-# KITTY CONFIGURATION - DEBIAN 13 TRIXIE (KDE PLASMA 6 WAYLAND)
+# KITTY - DEBIAN 13 TRIXIE (KDE PLASMA 6 WAYLAND)
+# Colores en current-theme.conf (incluido al final)
 # =============================================================================
 
-# --- Fuentes & Tipografía ---
-font_family      JetBrainsMono Nerd Font
+# --- Fuente (JetBrainsMono Nerd Font Mono, con ligaduras) ---
+font_family      family="JetBrainsMono Nerd Font Mono"
 bold_font        auto
 italic_font      auto
 bold_italic_font auto
-font_size        11.5
 disable_ligatures never
-box_drawing_scale 0.001, 1, 1.5, 2
 
-# --- Transparencia, Desenfoque y Wayland ---
-background_opacity         0.75
-dynamic_background_opacity yes
-background_blur            32
-linux_display_server       auto
-wayland_titlebar_color     background
+# --- Transparencia y desenfoque (Wayland / KWin) ---
+background_opacity   0.75
+background_blur      50
+linux_display_server auto
 
-# --- Ventana y Márgenes ---
-window_padding_width    10
-placement_strategy      center
+# --- Ventana ---
 hide_window_decorations no
 confirm_os_window_close 0
-remember_window_size    yes
-initial_window_width    950
-initial_window_height   600
+remember_window_size    no
+initial_window_width    120c
+initial_window_height   32c
 
-# --- Cursor Moderno con Estela ---
-cursor_shape                beam
-cursor_beam_thickness       1.8
-cursor_blink_interval       0.5
-cursor_trail                3
-cursor_trail_decay          0.1 0.4
-cursor_trail_start_threshold 2
+# --- Cursor ---
+cursor_trail 1
 
-# --- Barra de Pestañas (Tab Bar) ---
-tab_bar_edge          top
-tab_bar_style         powerline
-tab_powerline_style   slanted
-tab_title_template    " {index}: {title}{' [' + num_windows.__str__() + ']' if num_windows > 1 else ''} "
-active_tab_font_style bold
+# --- Pestañas ---
+tab_bar_edge  top
+tab_bar_style fade
 
-# --- Esquema de Color Oscuro (Catppuccin Mocha) ---
-foreground            #cdd6f4
-background            #181825
-selection_foreground  #1e1e2e
-selection_background  #f5e0dc
-
-# Cursor
-cursor                #f5e0dc
-cursor_text_color     #11111b
-
-# URL
-url_color             #89b4fa
-url_style             curly
-open_url_with         default
-detect_urls           yes
-
-# Colores de pestañas
-active_tab_foreground   #11111b
-active_tab_background   #cba6f7
-inactive_tab_foreground #cdd6f4
-inactive_tab_background #181825
-tab_bar_background      #11111b
-
-# Colores ANSI Estándar
-# Black
-color0  #45475a
-color8  #585b70
-
-# Red
-color1  #f38ba8
-color9  #f38ba8
-
-# Green
-color2  #a6e3a1
-color10 #a6e3a1
-
-# Yellow
-color3  #f9e2af
-color11 #f9e2af
-
-# Blue
-color4  #89b4fa
-color12 #89b4fa
-
-# Magenta
-color5  #f5c2e7
-color13 #f5c2e7
-
-# Cyan
-color6  #94e2d5
-color14 #94e2d5
-
-# White
-color7  #bac2de
-color15 #a6adc8
-
-# --- Rendimiento, Scrollback & Portapapeles ---
-repaint_delay            10
-input_delay              3
-sync_to_monitor          yes
-scrollback_lines         10000
-scrollback_pager_history_size 20
-wheel_scroll_multiplier  3.0
-touch_scroll_multiplier  2.0
-mouse_hide_wait          3.0
-copy_on_select           yes
-strip_trailing_spaces    smart
-shell_integration        enabled
-
-# --- Silenciar Campanas ---
-enable_audio_bell    no
-visual_bell_duration 0.0
-window_alert_on_bell no
-bell_on_tab          no
-
-# --- Atajos de Teclado Optimizados ---
-# Portapapeles estándar:
+# --- Portapapeles y ratón ---
+copy_on_select no
 map ctrl+shift+c copy_to_clipboard
 map ctrl+shift+v paste_from_clipboard
+mouse_map right press ungrabbed paste_from_clipboard
 
-# Control dinámico de opacidad:
-map ctrl+shift+a>m set_background_opacity +0.05
-map ctrl+shift+a>l set_background_opacity -0.05
-map ctrl+shift+a>d set_background_opacity default
-map ctrl+shift+a>1 set_background_opacity 1.0
+# --- Historial (scrollback) ---
+scrollback_lines              10000
+scrollback_pager_history_size 20
 
-# Gestión de pestañas:
+# --- Integración con la shell (bash/zsh; es el valor por defecto de Kitty) ---
+# Saltar entre prompts, ver la salida del último comando y abrir pestañas en
+# la misma carpeta.
+shell_integration enabled
+
+# --- Campana ---
+enable_audio_bell yes
+linux_bell_theme  __custom
+
+# --- Pestañas: atajos ---
 map ctrl+shift+t     new_tab_with_cwd
 map ctrl+shift+q     close_tab
 map ctrl+shift+right next_tab
@@ -283,13 +221,7 @@ map alt+3 goto_tab 3
 map alt+4 goto_tab 4
 map alt+5 goto_tab 5
 
-# Splits y ventanas internas:
-map ctrl+shift+enter new_window_with_cwd
-map ctrl+shift+w     close_window
-map ctrl+shift+]     next_window
-map ctrl+shift+[     previous_window
-
-# Ajuste dinámico de tamaño de fuente:
+# --- Tamaño de letra ---
 map ctrl+equal       change_font_size all +1.0
 map ctrl+plus        change_font_size all +1.0
 map ctrl+kp_add      change_font_size all +1.0
@@ -297,8 +229,43 @@ map ctrl+minus       change_font_size all -1.0
 map ctrl+kp_subtract change_font_size all -1.0
 map ctrl+0           change_font_size all 0
 
-# Recargar configuración en vivo:
-map ctrl+shift+f5    load_config_file
+# --- Recargar configuración en vivo ---
+map ctrl+shift+f5 load_config_file
+
+# --- Tema de colores ---
+include current-theme.conf
+EOF
+
+write_config "$KITTY_DIR/current-theme.conf" <<'EOF'
+background            #1e1c44
+foreground            #f8dbc0
+cursor                #eebf37
+selection_background  #6f6a4e
+color0                #050404
+color8                #4e7bbf
+color1                #bc0013
+color9                #fc5e59
+color2                #49b117
+color10               #9dff6e
+color3                #e6741d
+color11               #efc11a
+color4                #0f49c6
+color12               #1896c6
+color5                #665992
+color13               #9a5952
+color6                #6fa497
+color14               #c8f9f3
+color7                #f8dbc0
+color15               #f5f4fb
+selection_foreground #1e1c44
+
+# START_AUTOGENERATED_TAB_STYLE
+# Feel free to update these colors manually and remove these comments.
+active_tab_foreground   #eeeeee
+active_tab_background   #6f6a4e
+inactive_tab_foreground #f8dbc0
+inactive_tab_background #181636
+# END_AUTOGENERATED_TAB_STYLE
 EOF
 
 # Recargar configuración en vivo en instancias abiertas de Kitty
@@ -338,8 +305,8 @@ run_as_user chmod +x "$SERVICEMENUS_DIR/open-in-kitty.desktop" 2>/dev/null || tr
 
 echo "==========================================================="
 echo "✅ Kitty se ha configurado exitosamente para KDE Plasma 6."
-echo "   • Tema: Catppuccin Mocha con opacidad 75% y blur 32."
-echo "   • Fuente: JetBrainsMono Nerd Font (ligaduras activas)."
+echo "   • Tema propio con opacidad 75% y blur 50."
+echo "   • Fuente: JetBrainsMono Nerd Font Mono (ligaduras activas)."
 echo "   • Atajo global: Ctrl+Alt+T asignado en KDE."
 echo "   • Menú Dolphin: 'Abrir en Kitty' disponible en clic derecho."
 echo "==========================================================="

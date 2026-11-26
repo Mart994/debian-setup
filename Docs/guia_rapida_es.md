@@ -58,15 +58,15 @@ El proyecto utiliza una herramienta llamada **`just`**. Piensa en `just` como un
 
 ### Opción A: "¡Hazlo todo por mí!" (Recomendado)
 
-Si quieres dejar el ordenador completamente configurado (drivers AMD/Intel, códecs de vídeo, navegador Chrome, terminal mejorada, fuentes, seguridad y herramientas), escribe:
+Si quieres dejar el ordenador completamente configurado (drivers AMD/Intel, códecs de vídeo, terminal mejorada, fuentes, seguridad y herramientas), escribe:
 
 ```bash
 just setup-all
 ```
 
-El asistente detectará automáticamente si tu procesador es **AMD** o **Intel** y configurará todo paso a paso (sistema base, multimedia, Flatpak, Chrome, rendimiento, KDE, terminal, seguridad, fuentes, Fastfetch, Kitty, IDEs, Git, lenguajes y Podman). Cuando termine, **reinicia tu ordenador** y estará listo.
+El asistente detectará automáticamente si tu procesador es **AMD** o **Intel** y configurará todo paso a paso (sistema base, multimedia, Flatpak, rendimiento, KDE, terminal, seguridad, fuentes, Fastfetch, Kitty, IDEs, Git, lenguajes y Podman). Cuando termine, **reinicia tu ordenador** y estará listo.
 
-*(Nota: Herramientas opcionales como `firefox`, `zsh`, `starship`, `yt-dlp`, `virtualization` o `kodi` —o la optimización y módulos extra de `cockpit`, que ya viene preinstalado— no están en `setup-all` y puedes ejecutarlas aparte si las quieres.)*
+*(Nota: Herramientas opcionales como `firefox`, `zsh` o `virtualization` —o la optimización y módulos extra de `cockpit`, que ya viene preinstalado— no están en `setup-all` y puedes ejecutarlas aparte si las quieres.)*
 
 ---
 
@@ -81,10 +81,9 @@ Si no eres programador o prefieres instalar solo algunas cosas concretas, puedes
 | **3. Mejorar el gestor de archivos** | `just kde-setup` | Configura Dolphin con vista de detalles, miniaturas de vídeo y activa el atajo `Ctrl + Alt + T` para abrir la terminal. **No cambia tu tema visual**. |
 | **4. Acelerar el sistema** | `just tuning` | Ajusta el motor interno de Linux para que vaya más fluido, apague rápido y aproveche mejor tu disco SSD y memoria RAM. |
 | **5. Activar el cortafuegos** | `just security` | Configura el cortafuegos **UFW** para proteger tu PC permitiendo usar KDE Connect y la consola web Cockpit. |
-| **6. Instalar Google Chrome** | `just chrome` | Instala el navegador Google Chrome oficial optimizado para que los vídeos de YouTube gasten menos batería. |
-| **7. Instalar Mozilla Firefox** | `just firefox` | Instala la versión oficial más reciente de Firefox en español. |
-| **8. Instalar aplicaciones (Flatpak)** | `just flatpak` | Activa el catálogo Flathub e instala herramientas esenciales para gestionar tus aplicaciones (**Flatseal** y **Warehouse**). |
-| **9. Terminal moderna (Kitty)** | `just kitty` | Instala la terminal **Kitty** con efecto cristal desenfocado y colores oscuros agradables a la vista. |
+| **6. Instalar Mozilla Firefox** | `just firefox` | Instala la versión oficial más reciente de Firefox en español. |
+| **7. Instalar aplicaciones (Flatpak)** | `just flatpak` | Activa el catálogo Flathub e instala herramientas esenciales para gestionar tus aplicaciones (**Flatseal** y **Warehouse**). |
+| **8. Terminal moderna (Kitty)** | `just kitty` | Instala la terminal **Kitty** con efecto cristal desenfocado y colores oscuros agradables a la vista. |
 
 ---
 
@@ -109,7 +108,7 @@ El script de Flatpak incluye atajos para instalar paquetes de aplicaciones de un
 ./Setup/flatpak.sh install obsidian
 
 # O instalar grupos enteros de aplicaciones:
-./Setup/flatpak.sh --multimedia     # Instala VLC, OBS Studio, Kdenlive, Spotify, Kodi, etc.
+./Setup/flatpak.sh --multimedia     # Instala VLC, OBS Studio, Kdenlive, Spotify, etc.
 ./Setup/flatpak.sh --productivity   # Instala LibreOffice, Obsidian, LocalSend y Pika Backup
 ./Setup/flatpak.sh --comms          # Instala Discord (Vesktop) y Telegram
 ./Setup/flatpak.sh --graphics       # Instala GIMP e Inkscape
@@ -147,17 +146,10 @@ Cuando abras la terminal, puedes escribir estas palabras cortas:
 
 | Atajo | ¿Qué hace? |
 | :--- | :--- |
-| `ff` o `sysinfo` | Muestra un resumen visual precioso con la información de tu ordenador (Fastfetch). |
-| `upgrade` | Actualiza todos los paquetes del sistema Debian (`sudo apt update && sudo apt upgrade -y`). |
-| `clean` | Limpia paquetes antiguos que ya no sirven para liberar espacio en disco. |
+| `ff` | Muestra un resumen visual precioso con la información de tu ordenador (Fastfetch). |
 | `ll` o `la` | Muestra los archivos de la carpeta actual con iconos, colores y detalles. |
-| `..` / `...` | Sube una carpeta (`..`) o dos carpetas (`...`) hacia atrás sin escribir `cd`. |
 | `extract archivo.zip` | Descomprime cualquier archivo (`.zip`, `.rar`, `.tar.gz`, `.7z`...) automáticamente. |
 | `duh` | Te dice cuánto espacio ocupa cada carpeta donde estás, ordenadas de menor a mayor. |
-| `files` | Abre la carpeta actual en la ventana gráfica de **Dolphin**. |
-| `fw-status` | Muestra el estado del cortafuegos UFW. |
-| `ytvideo <enlace>` | Descarga un vídeo de YouTube en alta definición (MP4 1080p) si configuraste `just yt-dlp`. |
-| `ytaudio <enlace>` | Descarga solo el audio de un vídeo en formato MP3. |
 
 ---
 

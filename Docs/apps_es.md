@@ -22,7 +22,7 @@ El script [`Setup/flatpak.sh`](../Setup/flatpak.sh) configura **Flatpak**, el ba
 * **Core / Gestión (`--core` o `--essential`)**:
   - Incluye **Flatseal**, **Warehouse** y **Podman Desktop** (`io.podman_desktop.PodmanDesktop`).
 * **Multimedia (`--multimedia`)**:
-  - **VLC**, **Celluloid**, **OBS Studio**, **Kdenlive**, **Shotcut**, **Kodi**, **Stremio**, **Audacity**, **Spotify**.
+  - **VLC**, **Celluloid**, **OBS Studio**, **Kdenlive**, **Shotcut**, **Stremio**, **Audacity**, **Spotify**.
 * **Comunicación (`--comms`)**:
   - **Vesktop (Discord Wayland)**, **Telegram Desktop**.
 * **Desarrollo (`--dev`)**:
@@ -49,7 +49,7 @@ just flatpak-clean                 # Elimina runtimes huérfanos no utilizados
 ./Setup/flatpak.sh --multimedia    # Instala la suite multimedia
 ./Setup/flatpak.sh --dev           # Instala Bruno y DBeaver
 ./Setup/flatpak.sh --web           # Instala Mozilla Firefox en Flatpak
-./Setup/flatpak.sh --all           # Instala las 22 aplicaciones del catálogo
+./Setup/flatpak.sh --all           # Instala las 21 aplicaciones del catálogo
 ./Setup/flatpak.sh --overrides     # Aplica solo los permisos GTK/DRI recomendados
 ./Setup/flatpak.sh install vlc     # Instala una aplicación individual por alias o ID
 ./Setup/flatpak.sh --user --multimedia  # Instala en espacio de usuario (sin sudo)

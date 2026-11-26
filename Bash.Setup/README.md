@@ -10,15 +10,12 @@ Este directorio organiza de forma modular los alias, variables de entorno, utili
 
 | Archivo | Descripción |
 | :--- | :--- |
-| `aliases.sh` | Atajos de navegación, Git, `apt`, `ufw`, hardware, `virsh` (KVM), Podman, seguridad (`rm -i`) e integración con herramientas modernas (`eza`/`lsd`, `bat`, `duf`, `dust`, `procs`, `btop`/`btm`, `fastfetch`) y `check-kernel-update`. |
-| `environment.sh` | Variables globales (`EDITOR`, `PATH`, Wayland, integración Qt/KDE, `DOCKER_HOST`, `LIBVIRT_DEFAULT_URI`) y activación automática de Mise. |
-| `functions.sh` | Utilidades multimedia (FFmpeg / ImageMagick), gestión de discos (`format-drive`, `iso2sd`), descompresión/compresión (`extract`, `compress`), copias (`backup`) y navegación avanzada. |
-| `kde_settings.sh` | Atajos funcionales para KDE Plasma (accesos directos a `systemsettings`, Dolphin, Kate/KWrite, Plasma System Monitor, KCalc y portapapeles Wayland) sin alterar la apariencia visual. |
+| `aliases.sh` | Atajos de listado (`ls`, `ll`, `la`, `lt`, `tree` con `eza`) y `ff` (fastfetch). Añade aquí tus propios aliases. |
+| `environment.sh` | Variables globales (`EDITOR`, `PATH`, Wayland, integración Qt/KDE, `DOCKER_HOST`, `LIBVIRT_DEFAULT_URI`) y carga de `nvm`. |
+| `functions.sh` | Navegación (`mkcd`, `up`), búsqueda (`psgrep`, `duh`, `hg`), copias y compresión (`backup`, `extract`, `compress`) y multimedia (FFmpeg / ImageMagick). |
 | `history.sh` | Configuración optimizada del historial (10k/20k comandos en Bash con marcas de tiempo, compartición y deduplicación inmediata en Zsh). |
 | `options.sh` | Comportamiento avanzado de shell (`autocd`, corrección de typos con `cdspell`, globbing extendido y completado insensible a mayúsculas). |
 | `podman-functions.sh` | Funciones y atajos para contenedores Podman y unidades Quadlets rootless de systemd. |
-| `rclone_aliases.sh` | Suite integral de sincronización, respaldo y descarga para Google Drive y OneDrive con Rclone. |
-| `yt-dlp_aliases.sh` | Descargas multimedia de alto rendimiento con yt-dlp y FFmpeg. |
 
 ---
 
