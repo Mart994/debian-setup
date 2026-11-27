@@ -19,6 +19,9 @@
 
 set -euo pipefail
 
+# ufw, sysctl, zramctl y swapon viven en /usr/sbin, que no está en el PATH del usuario en Debian
+export PATH="$PATH:/usr/local/sbin:/usr/sbin:/sbin"
+
 if [ -n "${SUDO_USER:-}" ] && [ "$SUDO_USER" != "root" ]; then
     REAL_USER="$SUDO_USER"
     USER_HOME=$(getent passwd "$SUDO_USER" | cut -d: -f6)

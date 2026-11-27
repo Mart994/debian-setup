@@ -6,6 +6,8 @@
 
 if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
     set -euo pipefail
+    # sysctl y ufw viven en /usr/sbin (fuera del PATH del usuario en Debian); solo al ejecutarse, no al cargarse
+    export PATH="$PATH:/usr/local/sbin:/usr/sbin:/sbin"
 fi
 
 # Directorios base

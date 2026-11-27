@@ -21,6 +21,9 @@
 
 set -euo pipefail
 
+# ufw, sysctl, zramctl y swapon viven en /usr/sbin, que no está en el PATH del usuario en Debian
+export PATH="$PATH:/usr/local/sbin:/usr/sbin:/sbin"
+
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PODMAN_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 

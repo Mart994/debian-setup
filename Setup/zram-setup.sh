@@ -14,6 +14,9 @@
 
 set -euo pipefail
 
+# ufw, sysctl, zramctl y swapon viven en /usr/sbin, que no está en el PATH del usuario en Debian
+export PATH="$PATH:/usr/local/sbin:/usr/sbin:/sbin"
+
 if [ "$EUID" -ne 0 ]; then
     if command -v sudo &> /dev/null; then
         SUDO="sudo"
@@ -56,12 +59,17 @@ show_status() {
     else
         echo "  - Estado: ⚪ Inactivo"
     fi
-    echo "  - Habilitado al arranque: $(systemctl is-enabled zramswap.service 2>/dev/null || echo 'desconocido')"
+    local enabled
+    enabled=$(systemctl is-enabled zramswap.service 2>/dev/null || true)
+    case "$enabled" in ""|not-found) enabled="no instalado (zram-tools)" ;; esac
+    echo "  - Habilitado al arranque: $enabled"
     
     echo ""
     echo "• Dispositivos ZRAM (zramctl):"
     if command -v zramctl &>/dev/null; then
-        zramctl 2>/dev/null || echo "  ℹ️ No hay dispositivos zram activos."
+        local zram_out
+        zram_out=$(zramctl 2>/dev/null || true)
+        if [ -n "$zram_out" ]; then echo "$zram_out"; else echo "  ℹ️ No hay dispositivos zram activos."; fi
     else
         echo "  ❌ Herramienta zramctl no disponible."
     fi
