@@ -606,10 +606,11 @@ set_libvirt_kv() {
     local key="$2"
     local value="$3"
     if [ -f "$file" ]; then
-        if grep -qE "^[[:space:]]*${key}[[:space:]]*=[[:space:]]*${value}([[:space:]]*$|#)" "$file"; then
+        # qemu.conf es solo legible por root (0600): leer con $SUDO o se duplican las claves
+        if $SUDO grep -qE "^[[:space:]]*${key}[[:space:]]*=[[:space:]]*${value}([[:space:]]*$|#)" "$file"; then
             return 0
         fi
-        if grep -qE "^#?[[:space:]]*${key}[[:space:]]*=" "$file"; then
+        if $SUDO grep -qE "^#?[[:space:]]*${key}[[:space:]]*=" "$file"; then
             $SUDO sed -i -E "s|^#?[[:space:]]*${key}[[:space:]]*=.*|${key} = ${value}|" "$file"
         else
             echo "${key} = ${value}" | $SUDO tee -a "$file" > /dev/null
