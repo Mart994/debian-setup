@@ -60,7 +60,7 @@ Descarga e instala en `~/.local/share/fonts` fuentes optimizadas para programaci
 `JetBrainsMono`, `FiraCode`, `CascadiaCode`, `Meslo` y `Hack` (también puedes pasar nombres concretos como `./Setup/fonts.sh GeistMono`).
 
 ### Fastfetch
-Muestra información estética del hardware y sistema (`ff` o `fastfetch`). Soporta 4 temas: `debian`, `debian-simple`, `modern` y `compact` (puedes elegir interactivamente con `./Setup/fastfetch.sh --menu` o previsualizar con `--preview`).
+Muestra información estética del hardware y sistema (`ff` o `fastfetch`). Usa por defecto `debian-simple` y soporta además `debian`, `goldendog`, `goldendog-compact`, `modern` y `compact` (puedes elegir interactivamente con `./Setup/fastfetch.sh --menu` o previsualizar con `--preview`).
 
 ---
 

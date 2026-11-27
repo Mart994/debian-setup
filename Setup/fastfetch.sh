@@ -6,10 +6,10 @@
 # Características:
 # - Detección inteligente y modo rootless: no ejecuta sudo ni APT si ya está instalado.
 # - Catálogo completo de temas disponibles en el repositorio:
-#   * 'debian' (Predeterminado / Oficial): Configuración oficial categorizada
+#   * 'debian' (Oficial): Configuración oficial categorizada
 #     (Hardware, Sistema, Theming & Escritorio) con logo oficial Debian swirl,
 #     acentos rojo rubí (#D70A53) y barras de progreso.
-#   * 'debian-simple': Hardware esencial, display unificado y categoría Desktop.
+#   * 'debian-simple' (Predeterminado): Hardware esencial, display unificado y categoría Desktop.
 #   * 'goldendog': Basado en debian-simple con logo GoldenDog Linux y paleta dorada/gradiente.
 #   * 'goldendog-compact': Versión compacta de GoldenDog Linux con logo mejorado en alta definición.
 #   * 'modern': Diseño condensado clásico con logo Debian y paleta rubí.
@@ -49,6 +49,7 @@ run_as_user() {
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 USER_CONFIG_DIR="$USER_HOME/.config/fastfetch"
 USER_CONFIG_FILE="$USER_CONFIG_DIR/config.jsonc"
+DEFAULT_THEME="debian-simple"
 
 # Resuelve el archivo de configuración a partir del nombre o ruta del tema
 get_theme_path() {
@@ -62,7 +63,7 @@ get_theme_path() {
 
     # 2. Alias conocidos
     case "$theme_name" in
-        debian|official|default)
+        debian|official)
             if [ -f "$SCRIPT_DIR/config-debian.jsonc" ]; then
                 echo "$SCRIPT_DIR/config-debian.jsonc"
             elif [ -f "$SCRIPT_DIR/config.jsonc" ]; then
@@ -70,7 +71,7 @@ get_theme_path() {
             fi
             return 0
             ;;
-        simple|debian-simple)
+        simple|debian-simple|default)
             if [ -f "$SCRIPT_DIR/config-debian-simple.jsonc" ]; then
                 echo "$SCRIPT_DIR/config-debian-simple.jsonc"
             fi
@@ -188,7 +189,7 @@ ensure_dependencies() {
 # 4. GESTIÓN DE CONFIGURACIÓN Y TEMAS
 # ------------------------------------------------------------------------------
 apply_config() {
-    local theme_name="${1:-debian}"
+    local theme_name="${1:-$DEFAULT_THEME}"
     local force="${2:-false}"
 
     local source_config
@@ -220,7 +221,7 @@ apply_config() {
 }
 
 preview_theme() {
-    local theme_name="${1:-debian}"
+    local theme_name="${1:-$DEFAULT_THEME}"
     local source_config
     source_config=$(get_theme_path "$theme_name")
 
@@ -236,7 +237,7 @@ preview_theme() {
 }
 
 show_diff() {
-    local theme_name="${1:-debian}"
+    local theme_name="${1:-$DEFAULT_THEME}"
     local source_config
     source_config=$(get_theme_path "$theme_name")
 
@@ -433,8 +434,8 @@ OPCIONES:
   -h, --help                Muestra esta ayuda.
 
 TEMAS PREDEFINIDOS DISPONIBLES:
-  debian             (Predeterminado) Tema oficial Debian con métricas completas por categorías.
-  debian-simple      Tema Debian simplificado (sin Swap/Battery/Locale, display unificado, categoría Desktop).
+  debian             Tema oficial Debian con métricas completas por categorías.
+  debian-simple      (Predeterminado) Tema Debian simplificado (sin Swap/Battery/Locale, display unificado, categoría Desktop).
   goldendog          Tema GoldenDog Linux basado en debian-simple con logo del perro en gradiente.
   goldendog-compact  Tema GoldenDog Linux compacto con logo del perro mejorado en alta definición.
   modern             Diseño condensado con logo Debian ASCII y acentos rubí.
@@ -442,7 +443,7 @@ TEMAS PREDEFINIDOS DISPONIBLES:
   <ruta.jsonc>       Cualquier ruta a un archivo de configuración Fastfetch personalizado.
 
 EJEMPLOS:
-  $(basename "$0")                             # Instala/Aplica el tema oficial de Debian
+  $(basename "$0")                             # Instala/Aplica el tema predeterminado (debian-simple)
   $(basename "$0") --menu                      # Selector interactivo de temas
   $(basename "$0") --list-themes               # Muestra todos los temas disponibles con detalles
   $(basename "$0") --preview goldendog-compact # Previsualiza el diseño compacto de GoldenDog
@@ -461,7 +462,7 @@ EOF
 # 6. PARSEO DE ARGUMENTOS Y FLUJO PRINCIPAL
 # ------------------------------------------------------------------------------
 ACTION=""
-THEME_NAME="debian"
+THEME_NAME="$DEFAULT_THEME"
 FORCE_APPLY=false
 
 while [ $# -gt 0 ]; do
