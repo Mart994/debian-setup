@@ -11,7 +11,8 @@
 #       * Sugerencias automáticas asíncronas (history + completion).
 #       * Caché de compinit en ~/.cache/zsh/ y fpath previo a compinit.
 #       * Teclas Home/End/Delete/Ctrl+Flechas configuradas para Konsole y Kitty.
-#       * Integración de FZF (Ctrl+R, Ctrl+T, Alt+C) y Zoxide (smart cd).
+#       * Integración de FZF (Ctrl+R, Ctrl+T, Alt+C) y Zoxide (smart cd) si están
+#         instalados (las herramientas de terminal se instalan con 'just shell').
 #   - Estructura modular en ~/.zshrc.d/:
 #       * Enlaces simbólicos a los módulos de Bash.Setup/*.sh.
 #       * Módulos dedicados: java.zsh, nodejs.zsh, podman.zsh, python.zsh, virtualization.zsh.
@@ -69,8 +70,9 @@ Uso:
   $0 [OPCIÓN]
 
 Opciones:
-  (sin argumentos)       Instala paquetes APT requeridos, genera ~/.zshrc completo,
+  (sin argumentos)       Instala Zsh y sus plugins vía APT, genera ~/.zshrc completo y
                          configura ~/.zshrc.d/ con symlinks y módulos de entorno.
+                         (fzf, zoxide, eza, bat... se instalan aparte con 'just shell').
   --status, -s           Muestra el diagnóstico de Zsh, plugins instalados,
                          estado de ~/.zshrc y módulos activos en ~/.zshrc.d/.
   --default-shell, -d    Configura Zsh como el intérprete de comandos predeterminado del usuario.
@@ -95,7 +97,7 @@ show_status() {
     echo "• Shell predeterminada:         $cur_shell $([ "$cur_shell" = "$(command -v zsh 2>/dev/null)" ] && echo "✅ (Zsh)" || echo "ℹ️ (No es Zsh)")"
     echo "-----------------------------------------------------------------"
     echo "📦 Paquetes oficiales APT:"
-    for pkg in zsh zsh-autosuggestions zsh-syntax-highlighting fzf zoxide eza bat; do
+    for pkg in zsh zsh-autosuggestions zsh-syntax-highlighting; do
         if dpkg -s "$pkg" &>/dev/null; then
             local ver
             ver=$(dpkg -s "$pkg" 2>/dev/null | grep -i "^Version:" | awk '{print $2}' || echo "instalado")
@@ -104,6 +106,15 @@ show_status() {
             printf "  • %-26s ❌ No instalado\n" "$pkg"
         fi
     done
+    local tool missing_tools=()
+    for tool in fzf zoxide eza bat; do
+        dpkg -s "$tool" &>/dev/null || missing_tools+=("$tool")
+    done
+    if [ ${#missing_tools[@]} -eq 0 ]; then
+        echo "  • Herramientas de terminal:   ✅ fzf, zoxide, eza y bat (just shell)"
+    else
+        echo "  • Herramientas de terminal:   ℹ️ Faltan ${missing_tools[*]} (instálalas con 'just shell')"
+    fi
     echo "-----------------------------------------------------------------"
     echo "📄 Archivos de configuración:"
     echo "  • ~/.zshrc:                   $([ -f "$ZSHRC" ] && echo "✅ Presente ($(wc -l < "$ZSHRC") líneas)" || echo "❌ Ausente")"
@@ -162,21 +173,11 @@ deploy_zsh() {
     echo "================================================================="
 
     # 1. Instalar paquetes de Zsh y utilidades modernas
-    echo "ℹ️ [1/5] Instalando paquetes de Zsh y herramientas CLI..."
+    echo "ℹ️ [1/5] Instalando Zsh y sus plugins..."
     local required_pkgs=(
         zsh
         zsh-autosuggestions
         zsh-syntax-highlighting
-        fzf
-        zoxide
-        eza
-        bat
-        fd-find
-        ripgrep
-        btop
-        curl
-        git
-        jq
     )
 
     local to_install=()
@@ -195,14 +196,16 @@ deploy_zsh() {
         echo "  ✅ Todos los paquetes requeridos ya están instalados."
     fi
 
-    # 2. Symlinks para bat y fd en ~/.local/bin
-    echo "ℹ️ [2/5] Asegurando symlinks en ~/.local/bin (bat y fd)..."
-    run_as_user mkdir -p "$USER_HOME/.local/bin"
-    if command -v batcat &>/dev/null && [ ! -e "$USER_HOME/.local/bin/bat" ]; then
-        run_as_user ln -sf "$(command -v batcat)" "$USER_HOME/.local/bin/bat"
-    fi
-    if command -v fdfind &>/dev/null && [ ! -e "$USER_HOME/.local/bin/fd" ]; then
-        run_as_user ln -sf "$(command -v fdfind)" "$USER_HOME/.local/bin/fd"
+    # 2. Herramientas de terminal (las instala y enlaza Setup/shell.sh)
+    echo "ℹ️ [2/5] Comprobando herramientas de terminal..."
+    local tool missing_tools=()
+    for tool in fzf zoxide eza bat; do
+        dpkg -s "$tool" &>/dev/null || missing_tools+=("$tool")
+    done
+    if [ ${#missing_tools[@]} -eq 0 ]; then
+        echo "  ✅ fzf, zoxide, eza y bat disponibles."
+    else
+        echo "  ℹ️ Faltan ${missing_tools[*]}: Zsh funciona igual; para tenerlas ejecuta 'just shell'."
     fi
 
     # 3. Respaldo de ~/.zshrc previo si existe y es diferente

@@ -46,7 +46,7 @@ Se instalan alternativas modernas a comandos clásicos y utilidades base:
 - `btop` (monitor de recursos del sistema)
 - `curl`, `git` y `jq` (herramientas de red y JSON)
 
-Si deseas usar **Zsh** en lugar de Bash, `just zsh` configura `~/.zshrc` con tema Powerline, resaltado de sintaxis y autosugerencias (y `just zsh-default` lo fija como shell predeterminada).
+Si deseas usar **Zsh** en lugar de Bash, `just zsh` configura `~/.zshrc` con tema Powerline, resaltado de sintaxis y autosugerencias (y `just zsh-default` lo fija como shell predeterminada). Solo instala Zsh y sus plugins: las herramientas (`fzf`, `zoxide`, `eza`, `bat`...) vienen de `just shell`, y el `.zshrc` las usa si están instaladas.
 
 ### Kitty Terminal Acelerada por GPU
 Configura Kitty con:
