@@ -142,12 +142,12 @@ show_status() {
     if command -v goldendog-firewall &>/dev/null || grep -qx $'goldendog-firewall\tinstalled' <<< "$gui_pkgs"; then
         echo "  - Goldendog Firewall:       ✅ Instalada (ejecutar 'goldendog-firewall' o '$0 --gui')"
     else
-        echo "  - Goldendog Firewall:       ⚠️ No detectada"
+        echo "  - Goldendog Firewall:       ℹ️ No instalada (solo en Golden Dog Linux)"
     fi
     if grep -qx $'plasma-firewall\tinstalled' <<< "$gui_pkgs" || [ -f /usr/share/applications/kcm_firewall.desktop ]; then
         echo "  - KDE Plasma Firewall KCM:  ✅ Integrado en Preferencias del Sistema (systemsettings kcm_firewall)"
     else
-        echo "  - KDE Plasma Firewall KCM:  ℹ️ No instalado"
+        echo "  - KDE Plasma Firewall KCM:  ℹ️ No instalado (sudo apt install plasma-firewall)"
     fi
 
     if command -v ufw &>/dev/null; then
@@ -155,7 +155,7 @@ show_status() {
             echo "-----------------------------------------------------------------"
             LC_ALL=C $SUDO ufw status verbose 2>/dev/null || true
         else
-            echo "  ℹ️ Para listar las reglas activas en terminal usa 'sudo ufw status' o abre 'goldendog-firewall'."
+            echo "  ℹ️ Para listar las reglas activas en terminal usa 'sudo ufw status' o '$0 --gui'."
         fi
     fi
 
@@ -424,9 +424,15 @@ else
 fi
 
 if command -v goldendog-firewall &>/dev/null; then
+    FIREWALL_GUI_HINT="goldendog-firewall (o '$0 --gui')"
     echo "  ✅ Interfaz gráfica nativa 'goldendog-firewall' disponible."
 elif [ -f /usr/share/applications/kcm_firewall.desktop ]; then
+    FIREWALL_GUI_HINT="Preferencias del sistema → Cortafuegos (o '$0 --gui')"
     echo "  ✅ Módulo gráfico 'plasma-firewall' (KDE System Settings) disponible."
+else
+    FIREWALL_GUI_HINT=""
+    echo "  ℹ️ Sin interfaz gráfica para UFW (las reglas se configuran igual)."
+    echo "     Para tenerla en Preferencias del sistema: sudo apt install plasma-firewall"
 fi
 
 ensure_ufw_active
@@ -474,5 +480,9 @@ fi
 
 echo "================================================================="
 echo "✅ Configuración de seguridad y red (UFW) completada."
-echo "🖥️ Puedes gestionar tus reglas visualmente ejecutando: goldendog-firewall (o '$0 --gui')"
+if [ -n "$FIREWALL_GUI_HINT" ]; then
+    echo "🖥️ Puedes gestionar tus reglas visualmente con: $FIREWALL_GUI_HINT"
+else
+    echo "🖥️ Para ver tus reglas: sudo ufw status verbose"
+fi
 echo "================================================================="
