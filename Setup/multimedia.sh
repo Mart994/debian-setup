@@ -276,16 +276,32 @@ MOZ_ENABLE_WAYLAND=1
 GST_PLUGIN_FEATURE_RANK=vah264dec:MAX,vah265dec:MAX,vavp9dec:MAX,vaav1dec:MAX
 EOF
 
-    # Variables específicas de GPU delegadas al script independiente de AMD o Intel
-    local script_dir gpu_lspci cpu_vendor
+    # Variables específicas de GPU delegadas al script independiente de AMD o Intel.
+    # Se decide por el ID de fabricante PCI de la tarjeta gráfica (clase 03xx):
+    # 1002 = AMD/ATI, 8086 = Intel. (Buscar "ati" en el texto de lspci coincidía con
+    # "VGA compatible controller" en cualquier equipo.)
+    local script_dir gpu_vendors cpu_vendor virt
     script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-    gpu_lspci=$(lspci 2>/dev/null | grep -iE 'vga|3d|display' || true)
+    gpu_vendors=$(lspci -n 2>/dev/null | awk '$2 ~ /^03/ {split($3, id, ":"); print id[1]}' || true)
     cpu_vendor=$(grep -m1 'vendor_id' /proc/cpuinfo | awk '{print $3}' || true)
+    virt=$(systemd-detect-virt --vm 2>/dev/null || true)
 
-    if echo "$gpu_lspci" | grep -qiE 'amd|ati|radeon' || [ "$cpu_vendor" = "AuthenticAMD" ]; then
+    if [ -n "$virt" ] && [ "$virt" != "none" ]; then
+        echo "  ⏭️ Máquina virtual ($virt): sin variables de GPU (la gráfica es virtual)."
+        if [ -f "$USER_HOME/.config/environment.d/90-gpu-hardware.conf" ]; then
+            run_as_user rm -f "$USER_HOME/.config/environment.d/90-gpu-hardware.conf"
+            echo "  🧹 Eliminado 90-gpu-hardware.conf de una ejecución anterior (cierra sesión para aplicarlo)."
+        fi
+    elif echo "$gpu_vendors" | grep -qx '1002'; then
         [ -x "$script_dir/amd-setup.sh" ] && bash "$script_dir/amd-setup.sh" --env
-    elif echo "$gpu_lspci" | grep -qi 'intel' || [ "$cpu_vendor" = "GenuineIntel" ]; then
+    elif echo "$gpu_vendors" | grep -qx '8086'; then
         [ -x "$script_dir/intel-setup.sh" ] && bash "$script_dir/intel-setup.sh" --env
+    elif [ -z "$gpu_vendors" ] && [ "$cpu_vendor" = "AuthenticAMD" ]; then
+        [ -x "$script_dir/amd-setup.sh" ] && bash "$script_dir/amd-setup.sh" --env
+    elif [ -z "$gpu_vendors" ] && [ "$cpu_vendor" = "GenuineIntel" ]; then
+        [ -x "$script_dir/intel-setup.sh" ] && bash "$script_dir/intel-setup.sh" --env
+    else
+        echo "  ℹ️ GPU no reconocida como AMD o Intel: no se configuran variables de GPU."
     fi
 
     # Limpiar caché de miniaturas fallidas para que Dolphin regenere con ffmpegthumbs / HEIF
