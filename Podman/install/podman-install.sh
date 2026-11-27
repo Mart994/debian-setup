@@ -94,7 +94,7 @@ show_status() {
     linger_val=$(loginctl show-user "$USER" 2>/dev/null | grep -i "Linger=" | cut -d= -f2 || echo "no")
     socket_status=$(systemctl --user is-active podman.socket 2>/dev/null || echo "inactivo")
     docker_host_val="${DOCKER_HOST:-$(grep "DOCKER_HOST=" "$HOME/.config/environment.d/10-podman.conf" 2>/dev/null | cut -d= -f2- || echo "No configurado")}"
-    utils_status=$(command -v podman-utils &>/dev/null && echo "✅ Disponible en PATH (~/.local/bin/podman-utils)" || echo "ℹ️ No enlazado en PATH")
+    utils_status=$([ -x "$HOME/.local/bin/podman-utils" ] && echo "✅ Enlazado (~/.local/bin/podman-utils)" || echo "ℹ️ No enlazado (ejecuta el instalador)")
 
     if grep -q "^$USER:" /etc/subuid 2>/dev/null && grep -q "^$USER:" /etc/subgid 2>/dev/null; then
         subuid_status="✅ Asignados ($(grep "^$USER:" /etc/subuid | cut -d: -f2-))"
@@ -160,8 +160,14 @@ show_status() {
         echo "• Aceleración GPU:     $gpu_status"
         echo "• Cortafuegos:         $firewall_status"
         echo "• Puertos Rootless:    $port_status"
-        echo "• Emulación Docker:    $(command -v docker &>/dev/null && echo "✅ Activa (podman-docker)" || echo "ℹ️ No instalada")"
-        echo "• Proveedor Compose:   $(command -v docker-compose &>/dev/null && echo "✅ docker-compose" || (command -v podman-compose &>/dev/null && echo "✅ podman-compose" || echo "ℹ️ No instalado"))"
+        local docker_cmd="ℹ️ No instalado"
+        if dpkg -s docker-ce-cli &>/dev/null; then
+            docker_cmd="ℹ️ Docker Engine (docker-ce); 'podman' se usa por separado"
+        elif dpkg -s podman-docker &>/dev/null; then
+            docker_cmd="✅ Emulación con Podman (podman-docker)"
+        fi
+        echo "• Comando docker:      $docker_cmd"
+        echo "• Proveedor Compose:   $(command -v podman-compose &>/dev/null && echo "✅ podman-compose" || (command -v docker-compose &>/dev/null && echo "✅ docker-compose" || echo "ℹ️ No instalado"))"
         echo "• DOCKER_HOST:         $docker_host_val"
         echo "• CLI podman-utils:    $utils_status"
         echo "• Entorno KDE:         $(if [ -f "$HOME/.config/environment.d/10-podman.conf" ]; then echo "✅ Configurado (~/.config/environment.d/10-podman.conf)"; else echo "ℹ️ No presente"; fi)"
