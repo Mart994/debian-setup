@@ -63,7 +63,13 @@ sudo apt-get install -y libfuse2t64 2>/dev/null || sudo apt-get install -y libfu
 
 # 4. Hardware, Microcódigo, Firmware y Stack Gráfico Intel independiente
 echo "ℹ️ [3/8] Ejecutando configuración independiente de hardware Intel (intel-setup.sh)..."
-if [ -x "$SCRIPT_DIR/intel-setup.sh" ]; then
+# En una máquina virtual el hardware lo emula el anfitrión: microcódigo, firmware,
+# drivers de vídeo y módulos KVM no aplican. FORCE_HARDWARE=1 lo ejecuta igual.
+VIRT=$(systemd-detect-virt --vm 2>/dev/null || true)
+if [ -n "$VIRT" ] && [ "$VIRT" != "none" ] && [ "${FORCE_HARDWARE:-0}" != "1" ]; then
+    echo "  ⏭️ Máquina virtual detectada ($VIRT): se omite la configuración de hardware Intel."
+    echo "     Para forzarla: FORCE_HARDWARE=1 just post-install"
+elif [ -x "$SCRIPT_DIR/intel-setup.sh" ]; then
     bash "$SCRIPT_DIR/intel-setup.sh"
 else
     echo "⚠️ No se encontró $SCRIPT_DIR/intel-setup.sh"
@@ -110,7 +116,11 @@ sudo apt-get clean
 
 # 9. Verificación
 echo "ℹ️ [8/8] Verificando aceleración VA-API de Intel..."
-vainfo 2>/dev/null || echo "⚠️ vainfo reportó advertencias, verifica permisos o reinicia para cargar el nuevo kernel y firmware."
+if [ -n "$VIRT" ] && [ "$VIRT" != "none" ]; then
+    echo "  ⏭️ Omitido en máquina virtual ($VIRT)."
+else
+    vainfo 2>/dev/null || echo "⚠️ vainfo reportó advertencias, verifica permisos o reinicia para cargar el nuevo kernel y firmware."
+fi
 
 echo "================================================================="
 echo "✅ Post-instalación Intel completada con éxito en Debian ($CODENAME)."

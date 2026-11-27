@@ -58,9 +58,13 @@ CPU_VENDOR=$(grep -m1 'vendor_id' /proc/cpuinfo | awk '{print $3}' || true)
 CPU_MODEL=$(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2 | xargs || echo "Desconocido")
 
 echo "💻 CPU Detectado: $CPU_MODEL (Vendor: ${CPU_VENDOR:-Desconocido})"
+VIRT=$(systemd-detect-virt --vm 2>/dev/null || true)
+if [ -n "$VIRT" ] && [ "$VIRT" != "none" ]; then
+    echo "🖥️ Máquina virtual detectada ($VIRT): se omitirán microcódigo, firmware y drivers de vídeo."
+fi
 
 if command -v lspci &>/dev/null; then
-    if lspci | grep -iE 'vga|3d|display' | grep -qi 'nvidia'; then
+    if lspci 2>/dev/null | grep -iE 'vga|3d|display' | grep -qi 'nvidia'; then
         echo "⚠️ Aviso: Se detectó una GPU Nvidia. Este repositorio excluye drivers Nvidia y soporta únicamente gráficos AMD e Intel."
     fi
 fi

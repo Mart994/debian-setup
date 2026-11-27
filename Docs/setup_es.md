@@ -15,6 +15,7 @@ Las configuraciones están automatizadas a través de los scripts ubicados en la
 Prepara el sistema base detectando la CPU/GPU del equipo (cualquier sobremesa o portátil **AMD** o **Intel**; gráficas **Nvidia excluidas**) y ejecutando el aprovisionamiento adecuado:
 - **`post-install-amd.sh`** + **`amd-setup.sh`**: Para procesadores y gráficas AMD (microcódigo, firmware AMD, Mesa RADV, VA-API `radeonsi`, códecs FFmpeg/GStreamer, PipeWire, ZRAM y soporte Flatpak en Discover).
 - **`post-install-intel.sh`** + **`intel-setup.sh`**: Para procesadores y gráficas Intel (microcódigo Intel, VA-API `iHD`/`i965`, Mesa ANV Vulkan, códecs FFmpeg/GStreamer, PipeWire, ZRAM y soporte Flatpak en Discover).
+- **En máquinas virtuales** (KVM, VMware, VirtualBox…, detectado con `systemd-detect-virt`) se omiten el microcódigo, el firmware, los drivers de vídeo y la comprobación VA-API; el resto se instala igual. Para forzar el paso de hardware: `FORCE_HARDWARE=1 just post-install`.
 
 > [!NOTE]
 > `post-install` instala `flatpak` y el backend de KDE Discover; el repositorio **Flathub** se añade después con `just flatpak` o `just multimedia`. Se recomienda **reiniciar el equipo** al terminar.
