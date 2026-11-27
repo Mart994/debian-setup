@@ -28,6 +28,9 @@ cd debian-setup
 ### 3. Ejecuta la configuración automática (o elige solo lo que necesites)
 
 ```bash
+# Opción recomendada: menú interactivo (elige qué instalar con números)
+just
+
 # Opción A: Configurar TODO automáticamente (detecta si tu equipo es AMD o Intel)
 just setup-all
 

@@ -3,6 +3,10 @@
 # (Debian 13 Trixie + KDE Plasma 6 Wayland + Cockpit + UFW)
 # =============================================================================
 
+# Menú interactivo (receta por defecto: 'just' sin argumentos lo abre)
+menu:
+    ./menu.sh
+
 # Instala todo el entorno por defecto (Auto-detección de CPU AMD/Intel)
 setup-all: post-install multimedia flatpak tuning kde-setup shell security fonts fastfetch kitty ides git-setup languages podman-setup
     @echo "🚀 Entorno completo de Golden Dog Linux (KDE Plasma Wayland) configurado. Por favor, reinicia el sistema."
