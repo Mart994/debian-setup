@@ -152,9 +152,10 @@ show_status() {
         local baloo_cmd="balooctl6"
         command -v balooctl6 &>/dev/null || baloo_cmd="balooctl"
         local baloo_state
-        baloo_state=$(run_as_user "$baloo_cmd" status 2>/dev/null | sed -n '1p' || true)
+        # balooctl informa "desactivado" por stderr
+        baloo_state=$(run_as_user "$baloo_cmd" status 2>&1 | sed -n '1p' || true)
         echo "  - Estado de Baloo:             ${baloo_state:-desconocido}"
-        echo "  - Exclusiones baloofilerc:     $(grep -q 'node_modules' "$USER_HOME/.config/baloofilerc" 2>/dev/null && echo '✅ Configurado' || echo 'ℹ️ No encontrado')"
+        echo "  - Config. baloofilerc:        $(grep -q 'node_modules' "$USER_HOME/.config/baloofilerc" 2>/dev/null && echo '✅ Configurado' || echo 'ℹ️ No encontrado')"
     else
         echo "  - KDE Baloo:                   ℹ️ No disponible o no activo"
     fi
