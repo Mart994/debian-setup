@@ -116,16 +116,16 @@ install_nvm() {
         echo "  ✅ nvm ya instalado en $NVM_DIR."
         return 0
     fi
-    local version tmp_script
+    local version
     version=$(curl -fsSL --connect-timeout 5 https://api.github.com/repos/nvm-sh/nvm/releases/latest 2>/dev/null \
         | grep -Po '"tag_name":\s*"\Kv[0-9.]+' || true)
     version="${version:-$NVM_FALLBACK_VERSION}"
-    tmp_script=$(mktemp)
-    chmod 644 "$tmp_script"
-    trap 'rm -f "$tmp_script"' EXIT
+    TMP_INSTALLER=$(mktemp)
+    chmod 644 "$TMP_INSTALLER"
+    trap 'rm -f "${TMP_INSTALLER:-}"' EXIT
     echo "  ⬇️ Descargando nvm $version..."
-    curl -fsSL --proto '=https' --tlsv1.2 "https://raw.githubusercontent.com/nvm-sh/nvm/${version}/install.sh" -o "$tmp_script"
-    run_as_user env PROFILE=/dev/null bash "$tmp_script"
+    curl -fsSL --proto '=https' --tlsv1.2 "https://raw.githubusercontent.com/nvm-sh/nvm/${version}/install.sh" -o "$TMP_INSTALLER"
+    run_as_user env PROFILE=/dev/null bash "$TMP_INSTALLER"
     echo "  ✅ nvm $version instalado."
 }
 

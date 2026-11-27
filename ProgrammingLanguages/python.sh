@@ -212,7 +212,7 @@ if run_as_user uv --version &>/dev/null; then
 else
     UV_INSTALLER=$(mktemp)
     chmod 644 "$UV_INSTALLER"
-    trap 'rm -f "$UV_INSTALLER"' EXIT
+    trap 'rm -f "${UV_INSTALLER:-}"' EXIT
     curl -fsSL --proto '=https' --tlsv1.2 https://astral.sh/uv/install.sh -o "$UV_INSTALLER"
     # UV_NO_MODIFY_PATH: el PATH de ~/.local/bin ya lo gestiona Bash.Setup/environment.sh
     run_as_user env UV_NO_MODIFY_PATH=1 sh "$UV_INSTALLER"

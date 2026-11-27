@@ -128,23 +128,22 @@ install_claude() {
         exit 1
     fi
 
-    local tmp_script
-    tmp_script=$(mktemp)
-    chmod 644 "$tmp_script"
-    trap 'rm -f "$tmp_script"' EXIT
+    TMP_INSTALLER=$(mktemp)
+    chmod 644 "$TMP_INSTALLER"
+    trap 'rm -f "${TMP_INSTALLER:-}"' EXIT
 
     echo -e "${BLUE}⬇️ Descargando instalador oficial ($INSTALLER_URL)...${NC}"
-    curl -fsSL --proto '=https' --tlsv1.2 --retry 3 "$INSTALLER_URL" -o "$tmp_script"
-    if [ ! -s "$tmp_script" ]; then
+    curl -fsSL --proto '=https' --tlsv1.2 --retry 3 "$INSTALLER_URL" -o "$TMP_INSTALLER"
+    if [ ! -s "$TMP_INSTALLER" ]; then
         echo -e "${RED}❌ Error:${NC} El instalador descargado está vacío." >&2
         exit 1
     fi
 
     echo -e "${BLUE}⚙️ Ejecutando instalador como '$REAL_USER'...${NC}"
     if [ -n "$channel" ]; then
-        run_as_user bash "$tmp_script" "$channel"
+        run_as_user bash "$TMP_INSTALLER" "$channel"
     else
-        run_as_user bash "$tmp_script"
+        run_as_user bash "$TMP_INSTALLER"
     fi
 
     echo ""

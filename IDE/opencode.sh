@@ -83,16 +83,15 @@ install_opencode() {
         return 0
     fi
 
-    local tmp_script
-    tmp_script=$(mktemp)
-    trap 'rm -f "$tmp_script"' EXIT
+    TMP_INSTALLER=$(mktemp)
+    trap 'rm -f "${TMP_INSTALLER:-}"' EXIT
     echo -e "${BLUE}⬇️ Descargando instalador oficial ($INSTALLER_URL)...${NC}"
-    curl -fsSL --proto '=https' --tlsv1.2 --retry 3 "$INSTALLER_URL" -o "$tmp_script"
+    curl -fsSL --proto '=https' --tlsv1.2 --retry 3 "$INSTALLER_URL" -o "$TMP_INSTALLER"
 
     if [ -n "$version" ]; then
-        bash "$tmp_script" --no-modify-path --version "${version#v}"
+        bash "$TMP_INSTALLER" --no-modify-path --version "${version#v}"
     else
-        bash "$tmp_script" --no-modify-path
+        bash "$TMP_INSTALLER" --no-modify-path
     fi
     link_bin
     echo ""
