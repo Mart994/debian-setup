@@ -25,12 +25,17 @@ git clone https://github.com/Mart994/debian-setup
 cd debian-setup
 ```
 
-### 3. Ejecuta la configuración automática (o elige solo lo que necesites)
+### 3. Abre el menú interactivo (recomendado)
 
 ```bash
-# Opción recomendada: menú interactivo (elige qué instalar con números)
 just
+```
 
+Elige con números qué instalar: el setup completo o cada parte por separado (sistema, seguridad, terminal, IDEs, lenguajes, contenedores…). Al terminar cada opción, el menú te dice si salió bien y vuelve a mostrarse.
+
+### 4. O ejecuta los comandos `just` directamente
+
+```bash
 # Opción A: Configurar TODO automáticamente (detecta si tu equipo es AMD o Intel)
 just setup-all
 
