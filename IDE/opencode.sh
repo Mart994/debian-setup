@@ -58,6 +58,8 @@ show_status() {
     fi
     if [ -L "$LINK_PATH" ] && [ -e "$LINK_PATH" ]; then
         echo -e "• ${BOLD}Comando:${NC}    ${GREEN}✅ $LINK_PATH${NC}"
+    elif command -v opencode &>/dev/null; then
+        echo -e "• ${BOLD}Comando:${NC}    ${GREEN}✅ En el PATH ($(command -v opencode))${NC}"
     else
         echo -e "• ${BOLD}Comando:${NC}    ${YELLOW}⚠️ Sin enlace en $LINK_PATH${NC}"
     fi
