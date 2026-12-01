@@ -46,9 +46,12 @@ SUB_sistema=(
     "ZRAM (swap comprimida)|zram"
     "Ajustes de KDE Plasma (Dolphin, Ctrl+Alt+T)|kde-setup"
     "Multimedia (códecs, VA-API)|multimedia"
+    "Quitar KMail, Akonadi y KDE PIM|remove-kdepim"
+    "Quitar KDE PIM + datos de usuario + bloqueo APT|remove-kdepim-all"
     "Ver estado de rendimiento|tuning-status"
     "Ver estado de KDE|kde-status"
     "Ver estado multimedia|multimedia-status"
+    "Ver estado de KDE PIM|kdepim-status"
 )
 SUB_terminal=(
     "Herramientas de terminal (eza, bat, fzf...)|shell"
@@ -110,8 +113,14 @@ pause() {
 
 run_recipe() {
     local recipe="$1" label="$2"
-    if [ "$recipe" = "setup-all" ]; then
-        read -rp "⚠️  Esto instala y configura todo el entorno. ¿Continuar? [s/N]: " ok
+    local warning=""
+    case "$recipe" in
+        setup-all)         warning="Esto instala y configura todo el entorno." ;;
+        remove-kdepim)     warning="Esto desinstala KMail, Akonadi y las apps de KDE PIM." ;;
+        remove-kdepim-all) warning="Esto desinstala KDE PIM y BORRA sus datos de usuario (correo local, calendarios, contactos)." ;;
+    esac
+    if [ -n "$warning" ]; then
+        read -rp "⚠️  ${warning} ¿Continuar? [s/N]: " ok
         [[ "$ok" =~ ^[sSyY]$ ]] || return 0
     fi
     clear

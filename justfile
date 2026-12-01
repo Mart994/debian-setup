@@ -78,6 +78,18 @@ kde-setup *args:
 kde-status:
     ./Setup/kde-settings.sh --status
 
+# Desinstala KMail, Akonadi y KDE PIM sin tocar kde-standard (--all: también datos de usuario y bloqueo APT)
+remove-kdepim *args:
+    ./Setup/remove-kdepim.sh {{args}}
+
+# Desinstalación completa de KDE PIM: paquetes + datos de usuario + pin de APT contra reinstalación
+remove-kdepim-all:
+    ./Setup/remove-kdepim.sh --all
+
+# Estado de KMail, Akonadi y KDE PIM (paquetes, procesos, datos, pin APT)
+kdepim-status:
+    ./Setup/remove-kdepim.sh --status
+
 # Optimizaciones avanzadas de rendimiento (Sysctl, límites, inotify 1M, max_map_count 16M, TCP BBR, exclusiones Baloo)
 tuning:
     ./Setup/debian-tuning.sh
