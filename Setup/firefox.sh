@@ -24,7 +24,8 @@ set -euo pipefail
 KEYRING_URL="https://packages.mozilla.org/apt/repo-signing-key.gpg"
 KEYRING_DIR="/etc/apt/keyrings"
 KEYRING_FILE="$KEYRING_DIR/packages.mozilla.org.asc"
-SOURCES_FILE="/etc/apt/sources.list.d/mozilla.list"
+SOURCES_FILE="/etc/apt/sources.list.d/mozilla.sources"
+LEGACY_SOURCES_FILE="/etc/apt/sources.list.d/mozilla.list"
 PREFERENCES_FILE="/etc/apt/preferences.d/mozilla"
 POLICIES_DIR="/etc/firefox/policies"
 POLICIES_FILE="$POLICIES_DIR/policies.json"
@@ -156,6 +157,8 @@ show_status() {
     # 1. Repositorio Oficial
     if [ -f "$SOURCES_FILE" ]; then
         echo -e "• ${BOLD}Repositorio Mozilla APT:${NC}  ${GREEN}✅ Configurado ($SOURCES_FILE)${NC}"
+    elif [ -f "$LEGACY_SOURCES_FILE" ]; then
+        echo -e "• ${BOLD}Repositorio Mozilla APT:${NC}  ${YELLOW}⚠️ Formato antiguo ($LEGACY_SOURCES_FILE): ejecuta 'just firefox' para migrarlo${NC}"
     else
         echo -e "• ${BOLD}Repositorio Mozilla APT:${NC}  ${RED}❌ No configurado${NC}"
     fi
@@ -263,8 +266,19 @@ setup_repo() {
 
     # 3. Configurar el archivo de orígenes APT de Mozilla
     echo -e "  - Configurando archivo de orígenes en $SOURCES_FILE..."
-    echo "deb [signed-by=$KEYRING_FILE] https://packages.mozilla.org/apt mozilla main" | $SUDO tee "$SOURCES_FILE" > /dev/null
+    $SUDO tee "$SOURCES_FILE" > /dev/null <<EOF
+Types: deb
+URIs: https://packages.mozilla.org/apt/
+Suites: mozilla
+Components: main
+Signed-By: $KEYRING_FILE
+EOF
     $SUDO chmod 644 "$SOURCES_FILE"
+    # Formato antiguo de una línea: se elimina para no duplicar el origen
+    if [ -f "$LEGACY_SOURCES_FILE" ]; then
+        echo -e "  - Eliminando el formato antiguo $LEGACY_SOURCES_FILE..."
+        $SUDO rm -f "$LEGACY_SOURCES_FILE"
+    fi
 
     # 4. Configurar Pinning prioritario para preferir paquetes oficiales sobre Debian ESR
     echo -e "  - Configurando prioridad APT (Pin-Priority: 1000)..."
