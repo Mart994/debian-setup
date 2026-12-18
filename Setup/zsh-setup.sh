@@ -4,18 +4,11 @@
 # Sistema: Golden Dog Linux (Debian 13 Trixie) | Escritorio: KDE Plasma (Wayland)
 # ==============================================================================
 # Características:
-#   - Instalación de Zsh, zsh-autosuggestions y zsh-syntax-highlighting vía APT.
-#   - Configuración optimizada para Debian 13 (Trixie) y terminales KDE/Wayland:
-#       * Prompt estético Powerline con glifos (, ), colores 256 y bloque Git interactivo.
-#       * Esquema de colores para resaltado de sintaxis (cargado al final de ~/.zshrc).
-#       * Sugerencias automáticas asíncronas (history + completion).
-#       * Caché de compinit en ~/.cache/zsh/ y fpath previo a compinit.
-#       * Teclas Home/End/Delete/Ctrl+Flechas configuradas para Konsole y Kitty.
-#       * Integración de FZF (Ctrl+R, Ctrl+T, Alt+C) y Zoxide (smart cd) si están
-#         instalados (las herramientas de terminal se instalan con 'just shell').
-#   - Estructura modular en ~/.zshrc.d/:
-#       * Enlaces simbólicos a los módulos de Bash.Setup/*.sh.
-#       * Módulos dedicados: java.zsh, nodejs.zsh, podman.zsh, python.zsh, virtualization.zsh.
+#   - Instalación de Zsh y Git vía APT.
+#   - Instalación de Oh My Zsh, Powerlevel10k, zsh-autosuggestions y
+#     zsh-syntax-highlighting desde GitHub en ~/.oh-my-zsh.
+#   - Despliegue de los dot files canónicos de ZSH/ (.zshrc, .zsh_aliases, .p10k.zsh).
+#   - Carga modular en ~/.zshrc.d/ desde Bash.Setup/*.sh y módulos .zsh.
 #   - Opciones CLI: --status / -s, --default-shell / -d, --help / -h.
 # ==============================================================================
 
@@ -55,9 +48,14 @@ run_as_user() {
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 WORKSPACE_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 BASH_SETUP_DIR="$WORKSPACE_ROOT/Bash.Setup"
+ZSH_DOTFILES_DIR="$WORKSPACE_ROOT/ZSH"
 
 ZSHRC="$USER_HOME/.zshrc"
 ZSHRC_D="$USER_HOME/.zshrc.d"
+ZSH_ALIASES="$USER_HOME/.zsh_aliases"
+P10K_CONFIG="$USER_HOME/.p10k.zsh"
+OMZ_DIR="$USER_HOME/.oh-my-zsh"
+OMZ_CUSTOM="$OMZ_DIR/custom"
 
 # ------------------------------------------------------------------------------
 # 2. AYUDA Y ESTADO
@@ -70,20 +68,19 @@ Uso:
   $0 [OPCIÓN]
 
 Opciones:
-  (sin argumentos)       Instala Zsh y sus plugins vía APT, genera ~/.zshrc completo y
-                         configura ~/.zshrc.d/ con symlinks y módulos de entorno.
-                         (fzf, zoxide, eza, bat... se instalan aparte con 'just shell').
-  --status, -s           Muestra el diagnóstico de Zsh, plugins instalados,
-                         estado de ~/.zshrc y módulos activos en ~/.zshrc.d/.
+  (sin argumentos)       Instala Zsh, Git, Oh My Zsh, Powerlevel10k y plugins desde
+                         GitHub; despliega ~/.zshrc, ~/.zsh_aliases y ~/.p10k.zsh y
+                         configura ~/.zshrc.d/.
+  --status, -s           Muestra el diagnóstico de Zsh, OMZ, plugins y dot files.
   --default-shell, -d    Configura Zsh como el intérprete de comandos predeterminado del usuario.
   --help, -h             Muestra este mensaje de ayuda.
 
 Características configuradas:
-  • Prompt:              Powerline con glifo de energía (), flechas () e información Git.
-  • Resaltado y Suger:   zsh-syntax-highlighting y zsh-autosuggestions nativos de Debian.
-  • Búsqueda y Naveg:    FZF (Ctrl+R para historial, Ctrl+T para archivos) y Zoxide (comando 'z').
+  • Prompt:              Powerlevel10k con instant prompt (configuración en ~/.p10k.zsh).
+  • Plugins OMZ:         git, zsh-autosuggestions y zsh-syntax-highlighting.
+  • Búsqueda y Naveg:    FZF (Ctrl+R / Ctrl+T / Alt+C) y Zoxide (comando 'z').
   • Arquitectura:        Carga modular en ~/.zshrc.d/ vinculada a Bash.Setup/.
-  • Runtimes:            Integración con nvm, Python ('uv'), Node.js, OpenJDK y Podman rootless.
+  • Runtimes:            Integración con nvm, Cargo, Podman, Java, Python y Node.js.
 EOF
 }
 
@@ -97,29 +94,22 @@ show_status() {
     echo "• Shell predeterminada:         $cur_shell $([ "$cur_shell" = "$(command -v zsh 2>/dev/null)" ] && echo "✅ (Zsh)" || echo "ℹ️ (No es Zsh)")"
     echo "-----------------------------------------------------------------"
     echo "📦 Paquetes oficiales APT:"
-    for pkg in zsh zsh-autosuggestions zsh-syntax-highlighting; do
+    for pkg in zsh git; do
         if dpkg -s "$pkg" &>/dev/null; then
             local ver
             ver=$(dpkg -s "$pkg" 2>/dev/null | grep -i "^Version:" | awk '{print $2}' || echo "instalado")
-            printf "  • %-26s ✅ Instalado (v%s)\n" "$pkg" "$ver"
+            printf "  • %-10s ✅ Instalado (v%s)\n" "$pkg" "$ver"
         else
-            printf "  • %-26s ❌ No instalado\n" "$pkg"
+            printf "  • %-10s ❌ No instalado\n" "$pkg"
         fi
     done
-    local tool missing_tools=()
-    for tool in fzf zoxide eza bat; do
-        dpkg -s "$tool" &>/dev/null || missing_tools+=("$tool")
-    done
-    if [ ${#missing_tools[@]} -eq 0 ]; then
-        echo "  • Herramientas de terminal:   ✅ fzf, zoxide, eza y bat (just shell)"
-    else
-        echo "  • Herramientas de terminal:   ℹ️ Faltan ${missing_tools[*]} (instálalas con 'just shell')"
-    fi
     echo "-----------------------------------------------------------------"
     echo "📄 Archivos de configuración:"
     echo "  • ~/.zshrc:                   $([ -f "$ZSHRC" ] && echo "✅ Presente ($(wc -l < "$ZSHRC") líneas)" || echo "❌ Ausente")"
+    echo "  • ~/.zsh_aliases:             $([ -f "$ZSH_ALIASES" ] && echo "✅ Presente" || echo "❌ Ausente")"
+    echo "  • ~/.p10k.zsh:                $([ -f "$P10K_CONFIG" ] && echo "✅ Presente ($(wc -l < "$P10K_CONFIG") líneas)" || echo "❌ Ausente")"
     echo "  • Directorio ~/.zshrc.d/:     $([ -d "$ZSHRC_D" ] && echo "✅ Presente" || echo "❌ Ausente")"
-    echo "  • Ruta Bash.Setup/:           $([ -d "$BASH_SETUP_DIR" ] && echo "✅ $BASH_SETUP_DIR" || echo "❌ No encontrada ($BASH_SETUP_DIR)")"
+    echo "  • Dot files del repo:         $([ -d "$ZSH_DOTFILES_DIR" ] && echo "✅ $ZSH_DOTFILES_DIR" || echo "❌ No encontrados ($ZSH_DOTFILES_DIR)")"
     if [ -d "$ZSHRC_D" ]; then
         local count_links count_broken count_zsh
         count_links=$(find "$ZSHRC_D" -maxdepth 1 -type l 2>/dev/null | wc -l)
@@ -129,9 +119,11 @@ show_status() {
         echo "    - Módulos específicos (.zsh):      $count_zsh archivos"
     fi
     echo "-----------------------------------------------------------------"
-    echo "🔌 Plugins del sistema:"
-    echo "  • Syntax Highlighting:        $([ -f /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ] && echo "✅ Disponible" || echo "❌ No encontrado")"
-    echo "  • Autosuggestions:            $([ -f /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh ] && echo "✅ Disponible" || echo "❌ No encontrado")"
+    echo "🔌 Oh My Zsh y plugins:"
+    echo "  • Oh My Zsh:                  $([ -f "$OMZ_DIR/oh-my-zsh.sh" ] && echo "✅ Presente" || echo "❌ Ausente")"
+    echo "  • Powerlevel10k:              $([ -f "$OMZ_CUSTOM/themes/powerlevel10k/powerlevel10k.zsh-theme" ] && echo "✅ Presente" || echo "❌ Ausente")"
+    echo "  • zsh-autosuggestions:        $([ -f "$OMZ_CUSTOM/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh" ] && echo "✅ Presente" || echo "❌ Ausente")"
+    echo "  • zsh-syntax-highlighting:    $([ -f "$OMZ_CUSTOM/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh" ] && echo "✅ Presente" || echo "❌ Ausente")"
     echo "================================================================="
 }
 
@@ -165,184 +157,89 @@ set_default_shell() {
 }
 
 # ------------------------------------------------------------------------------
-# 4. INSTALACIÓN Y REPLICACIÓN DE CONFIGURACIÓN
+# 4. DESPLIEGUE
 # ------------------------------------------------------------------------------
+backup_if_changed() {
+    local src="$1" dest="$2" stamp
+    stamp=$(date +%Y%m%d_%H%M%S)
+    if [ -f "$dest" ] && ! cmp -s "$src" "$dest"; then
+        run_as_user cp "$dest" "$dest.bak.$stamp"
+        echo "   💾 Respaldo: $dest.bak.$stamp"
+    fi
+    run_as_user cp "$src" "$dest"
+    echo "   ✅ Escrito: $dest"
+}
+
+clone_repo() {
+    local url="$1" dest="$2" label="$3"
+    if [ -f "$dest/.git" ] || [ -d "$dest/.git" ]; then
+        echo "   ✅ $label ya está instalado en $dest"
+        return 0
+    fi
+    if [ -e "$dest" ] && [ "$(ls -A "$dest" 2>/dev/null)" ]; then
+        echo "   ⚠️ $dest existe y no es un repositorio Git; se omite $label."
+        return 0
+    fi
+    echo "   ⬇️ Clonando $label en $dest..."
+    run_as_user git clone --depth=1 "$url" "$dest"
+}
+
 deploy_zsh() {
     echo "================================================================="
     echo "🐚 CONFIGURANDO ENTORNO ZSH - GOLDEN DOG LINUX (DEBIAN 13)"
     echo "================================================================="
 
-    # 1. Instalar paquetes de Zsh y utilidades modernas
-    echo "ℹ️ [1/5] Instalando Zsh y sus plugins..."
-    local required_pkgs=(
-        zsh
-        zsh-autosuggestions
-        zsh-syntax-highlighting
-    )
+    if [ ! -d "$ZSH_DOTFILES_DIR" ]; then
+        echo "❌ Error: no se encontraron los dot files en $ZSH_DOTFILES_DIR"
+        exit 1
+    fi
 
-    local to_install=()
-    for pkg in "${required_pkgs[@]}"; do
+    echo "ℹ️ [1/5] Instalando paquetes base..."
+    local pkg to_install=()
+    for pkg in zsh git; do
         if ! dpkg -s "$pkg" &>/dev/null; then
             to_install+=("$pkg")
         fi
     done
-
     if [ ${#to_install[@]} -gt 0 ]; then
-        echo "  ⬇️ Instalando dependencias vía APT: ${to_install[*]}..."
         $SUDO apt-get update -qq
-        $SUDO apt-get install -y "${to_install[@]}" 2>/dev/null || true
-        echo "  ✅ Paquetes instalados."
+        $SUDO apt-get install -y "${to_install[*]}"
     else
-        echo "  ✅ Todos los paquetes requeridos ya están instalados."
+        echo "  ✅ zsh y git ya están instalados."
     fi
 
-    # 2. Herramientas de terminal (las instala y enlaza Setup/shell.sh)
-    echo "ℹ️ [2/5] Comprobando herramientas de terminal..."
-    local tool missing_tools=()
-    for tool in fzf zoxide eza bat; do
-        dpkg -s "$tool" &>/dev/null || missing_tools+=("$tool")
-    done
-    if [ ${#missing_tools[@]} -eq 0 ]; then
-        echo "  ✅ fzf, zoxide, eza y bat disponibles."
-    else
-        echo "  ℹ️ Faltan ${missing_tools[*]}: Zsh funciona igual; para tenerlas ejecuta 'just shell'."
-    fi
+    echo "ℹ️ [2/5] Instalando Oh My Zsh, Powerlevel10k y plugins desde GitHub..."
+    run_as_user mkdir -p "$OMZ_CUSTOM/themes" "$OMZ_CUSTOM/plugins"
+    clone_repo "https://github.com/ohmyzsh/ohmyzsh.git" "$OMZ_DIR" "Oh My Zsh"
+    clone_repo "https://github.com/romkatv/powerlevel10k.git" "$OMZ_CUSTOM/themes/powerlevel10k" "Powerlevel10k"
+    clone_repo "https://github.com/zsh-users/zsh-autosuggestions.git" "$OMZ_CUSTOM/plugins/zsh-autosuggestions" "zsh-autosuggestions"
+    clone_repo "https://github.com/zsh-users/zsh-syntax-highlighting.git" "$OMZ_CUSTOM/plugins/zsh-syntax-highlighting" "zsh-syntax-highlighting"
 
-    # 3. Respaldo de ~/.zshrc previo si existe y es diferente
-    if [ -f "$ZSHRC" ] && ! grep -q "ZSH_HIGHLIGHT_STYLES" "$ZSHRC" 2>/dev/null; then
-        local backup_path="${ZSHRC}.bak.$(date +%Y%m%d_%H%M%S)"
-        echo "ℹ️ [3/5] Respaldando archivo .zshrc existente en: $backup_path"
-        run_as_user cp "$ZSHRC" "$backup_path"
-    else
-        echo "ℹ️ [3/5] Generando configuración de ~/.zshrc..."
-    fi
+    echo "ℹ️ [3/5] Desplegando dot files..."
+    backup_if_changed "$ZSH_DOTFILES_DIR/.zshrc" "$ZSHRC"
+    backup_if_changed "$ZSH_DOTFILES_DIR/.zsh_aliases" "$ZSH_ALIASES"
+    backup_if_changed "$ZSH_DOTFILES_DIR/.p10k.zsh" "$P10K_CONFIG"
+    run_as_user mkdir -p "$USER_HOME/.cache/zsh" \
+        "$USER_HOME/.local/share/zsh/site-functions" "$USER_HOME/.zfunc"
 
-    # Escribir ~/.zshrc optimizado para Golden Dog Linux (Debian 13 KDE Plasma Wayland)
-    run_as_user mkdir -p "$USER_HOME/.cache/zsh"
-    cat << 'EOF' | run_as_user tee "$ZSHRC" > /dev/null
-# =============================================================================
-# ZSH CONFIGURATION (.zshrc) - Golden Dog Linux (Debian 13 KDE Plasma Wayland)
-# =============================================================================
-
-# Desactivar pitidos auditivos
-unsetopt BEEP
-
-# Aliases base
-alias ls='ls --color=auto'
-
-# Atajos de teclado estándar para Konsole y Kitty en Debian 13
-bindkey -e
-bindkey '^[[H'  beginning-of-line
-bindkey '^[[F'  end-of-line
-bindkey '^[[1~' beginning-of-line
-bindkey '^[[4~' end-of-line
-bindkey '^[[3~' delete-char
-bindkey '^[[2~' overwrite-mode
-bindkey '^[[1;5C' forward-word
-bindkey '^[[1;5D' backward-word
-
-# Historial base (ampliado y sincronizado en ~/.zshrc.d/history.sh)
-HISTSIZE=10000
-SAVEHIST=20000
-HISTFILE="${HOME}/.zsh_history"
-setopt HIST_IGNORE_DUPS SHARE_HISTORY
-
-# Rutas de autocompletado fpath (siempre antes de compinit)
-fpath=("$HOME/.local/share/zsh/site-functions" "$HOME/.zfunc" $fpath)
-
-# Autocompletado nativo con caché en ~/.cache/zsh
-mkdir -p "${XDG_CACHE_HOME:-$HOME/.cache}/zsh"
-autoload -Uz compinit
-compinit -d "${XDG_CACHE_HOME:-$HOME/.cache}/zsh/zcompdump-${ZSH_VERSION}"
-
-# Prompt interactivo Powerline con Git Status
-autoload -U colors && colors
-
-_SEP=$''
-_BOLT=$''
-
-_git_info() {
-    local branch
-    branch=$(git symbolic-ref --short HEAD 2>/dev/null) || return
-    if [[ -n $(git status --porcelain 2>/dev/null) ]]; then
-        echo -n " %K{yellow}%F{black}${_SEP} ${branch} %f%k%F{yellow}${_SEP}%f"
-    else
-        echo -n " %K{green}%F{black}${_SEP} ${branch} %f%k%F{green}${_SEP}%f"
-    fi
-}
-
-setopt PROMPT_SUBST
-PROMPT='%K{202}%F{yellow} ${_BOLT}%F{black} %n@%m %f%k%F{202}%K{238}${_SEP}%F{white} %~ %f%k%F{238}${_SEP}%f$(_git_info) '
-
-# Zoxide (Smart cd)
-if command -v zoxide &>/dev/null; then
-    eval "$(zoxide init zsh)"
-fi
-
-# FZF (Fuzzy Finder: Ctrl+R, Ctrl+T, Alt+C y completion en Debian 13)
-if command -v fzf &>/dev/null; then
-    if ! eval "$(fzf --zsh 2>/dev/null)"; then
-        [ -f /usr/share/doc/fzf/examples/key-bindings.zsh ] && source /usr/share/doc/fzf/examples/key-bindings.zsh
-        [ -f /usr/share/doc/fzf/examples/completion.zsh ] && source /usr/share/doc/fzf/examples/completion.zsh
-    fi
-fi
-
-# Carga modular de configuraciones y aliases (~/.zshrc.d -> Bash.Setup/*.sh + *.zsh)
-if [ -d "$HOME/.zshrc.d" ]; then
-    for script in "$HOME/.zshrc.d"/*.{sh,zsh}(N); do
-        [ -r "$script" ] && source "$script"
-    done
-    unset script
-fi
-
-# Sugerencias automáticas asíncronas (zsh-autosuggestions)
-if [ -f /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh ]; then
-    ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=#555555'
-    ZSH_AUTOSUGGEST_STRATEGY=(history completion)
-    ZSH_AUTOSUGGEST_USE_ASYNC=1
-    source /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh
-fi
-
-# Resaltado de sintaxis (zsh-syntax-highlighting: debe cargarse al final de ~/.zshrc)
-if [ -f /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]; then
-    source /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
-    ZSH_HIGHLIGHT_STYLES[command]='fg=#ff7d2e'
-    ZSH_HIGHLIGHT_STYLES[builtin]='fg=#ff7d2e'
-    ZSH_HIGHLIGHT_STYLES[function]='fg=#ff7d2e'
-    ZSH_HIGHLIGHT_STYLES[keyword]='fg=#ef5a33'
-    ZSH_HIGHLIGHT_STYLES[single-quoted-argument]='fg=#fec431'
-    ZSH_HIGHLIGHT_STYLES[double-quoted-argument]='fg=#fec431'
-    ZSH_HIGHLIGHT_STYLES[comment]='fg=#555555'
-    ZSH_HIGHLIGHT_STYLES[unknown-token]='fg=#ee5a6f'
-fi
-EOF
-    echo "  ✅ ~/.zshrc generado con éxito."
-
-    # 4. Crear ~/.zshrc.d y enlazar scripts de Bash.Setup
     echo "ℹ️ [4/5] Configurando directorio modular ~/.zshrc.d/..."
-    run_as_user mkdir -p "$ZSHRC_D" "$USER_HOME/.local/share/zsh/site-functions" "$USER_HOME/.zfunc"
-
-    # Limpiar symlinks rotos
+    run_as_user mkdir -p "$ZSHRC_D"
     run_as_user find -L "$ZSHRC_D" -maxdepth 1 -type l -exec rm -f {} + 2>/dev/null || true
 
     if [ -d "$BASH_SETUP_DIR" ]; then
+        local sh_file base_name
         for sh_file in "$BASH_SETUP_DIR"/*.sh; do
-            if [ -f "$sh_file" ]; then
-                local base_name
-                base_name="$(basename "$sh_file")"
-                run_as_user ln -sf "$sh_file" "$ZSHRC_D/$base_name"
-            fi
+            [ -f "$sh_file" ] || continue
+            base_name="$(basename "$sh_file")"
+            run_as_user ln -sfn "$sh_file" "$ZSHRC_D/$base_name"
         done
-        echo "  ✅ Scripts de Bash.Setup enlazados en ~/.zshrc.d/ ($(find "$ZSHRC_D" -maxdepth 1 -type l | wc -l) enlaces)."
+        echo "  ✅ Scripts de Bash.Setup enlazados en ~/.zshrc.d/."
     fi
 
-    # 5. Generar módulos específicos (.zsh) en ~/.zshrc.d/
-    echo "ℹ️ [5/5] Creando módulos de entorno para lenguajes y servicios..."
-
-    # 5.1. Java
+    echo "ℹ️ [5/5] Creando módulos específicos (.zsh)..."
     local deb_arch
     deb_arch=$(dpkg --print-architecture 2>/dev/null || echo "amd64")
-    cat << EOF | run_as_user tee "$ZSHRC_D/java.zsh" > /dev/null
+    run_as_user tee "$ZSHRC_D/java.zsh" > /dev/null <<EOF
 # OpenJDK Environment & Optimizations
 if [ -d "/usr/lib/jvm/java-21-openjdk-${deb_arch}" ]; then
     export JAVA_HOME="/usr/lib/jvm/java-21-openjdk-${deb_arch}"
@@ -360,11 +257,7 @@ export MAVEN_ARGS="-T 1C"
 export MAVEN_OPTS="-Xms512m -Xmx4096m -XX:+UseG1GC"
 EOF
 
-    # 5.2. Mise (eliminado del repositorio: se borra el módulo heredado si existe)
-    run_as_user rm -f "$ZSHRC_D/mise.zsh"
-
-    # 5.3. Node.js
-    cat << 'EOF' | run_as_user tee "$ZSHRC_D/nodejs.zsh" > /dev/null
+    run_as_user tee "$ZSHRC_D/nodejs.zsh" > /dev/null <<'EOF'
 # Node.js & Corepack Environment Settings
 export COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 _CPU_JOBS=$(nproc 2>/dev/null || echo 4)
@@ -373,39 +266,13 @@ export npm_config_jobs="$_CPU_JOBS"
 unset _CPU_JOBS
 EOF
 
-    # 5.4. Podman
-    cat << 'EOF' | run_as_user tee "$ZSHRC_D/podman.zsh" > /dev/null
-# Podman Docker API Integration (solo si Docker Engine no está instalado)
-if [ -z "${DOCKER_HOST:-}" ] && [ ! -S /var/run/docker.sock ]; then
-    export DOCKER_HOST="unix:///run/user/${UID:-$(id -u)}/podman/podman.sock"
-fi
-
-# PATH para utilidades de usuario
-if [ -d "$HOME/.local/bin" ] && [[ ":$PATH:" != *":$HOME/.local/bin:"* ]]; then
-    export PATH="$HOME/.local/bin:$PATH"
-fi
-EOF
-
-    # 5.5. Python
-    cat << 'EOF' | run_as_user tee "$ZSHRC_D/python.zsh" > /dev/null
-# Python & uv Environment Settings (Debian Workstation)
-export PYTHONUNBUFFERED=1
-export UV_LINK_MODE="copy"
-EOF
-
-    # 5.6. Virtualización KVM
-    cat << 'EOF' | run_as_user tee "$ZSHRC_D/virtualization.zsh" > /dev/null
-# Configuración KVM/QEMU conectando al daemon de sistema por defecto
-export LIBVIRT_DEFAULT_URI="qemu:///system"
-EOF
-
-    echo "  ✅ Módulos .zsh creados (java, nodejs, podman, python, virtualization)."
+    run_as_user rm -f "$ZSHRC_D/mise.zsh"
 
     echo ""
     show_status
     echo "================================================================="
     echo "✅ Entorno Zsh configurado con éxito en Golden Dog Linux (Debian 13)."
-    echo "💡 Para probarlo de inmediato, ejecuta:  zsh"
+    echo "💡 Para probarlo de inmediato, ejecuta:  exec zsh"
     echo "💡 Para fijarlo como shell por defecto:  $0 --default-shell"
     echo "================================================================="
 }

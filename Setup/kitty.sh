@@ -4,7 +4,7 @@
 # Entorno: KDE Plasma 6 (Wayland)
 # ==============================================================================
 # Características configuradas:
-# - Tema de colores propio en ~/.config/kitty/current-theme.conf
+# - Configuración y tema desplegados desde Kitty/ del repositorio
 # - Opacidad 75% con desenfoque (blur 50) nativo en Wayland / KWin
 # - JetBrainsMono Nerd Font Mono con ligaduras
 # - Pestañas estilo "fade", clic derecho pega, campana activa
@@ -57,14 +57,14 @@ Uso:
   $0 [OPCIÓN]
 
 Opciones:
-  (sin argumentos)      Instala Kitty vía APT, genera la configuración (kitty.conf + tema)
-                        y configura la integración con KDE Plasma 6 (atajo Ctrl+Alt+T y Dolphin).
+    (sin argumentos)      Instala Kitty vía APT, despliega la configuración de Kitty/ del repo
+                         y configura la integración con KDE Plasma 6 (atajo Ctrl+Alt+T y Dolphin).
   --config-only         Aplica la configuración de Kitty e integración KDE sin ejecutar APT.
   --status, -s          Muestra el estado de instalación de Kitty, fuentes e integración en KDE.
   --help, -h            Muestra este mensaje de ayuda.
 
 Características aplicadas:
-  • Tema:             Colores propios (current-theme.conf, fondo #1e1c44).
+  • Tema:             Tomorrow Night Eighties (current-theme.conf, fondo #2c2c2c).
   • Tipografía:       JetBrainsMono Nerd Font Mono (ligaduras activas).
   • Efectos Wayland:  Opacidad 75% con desenfoque (blur 50).
   • Pestañas:         Estilo fade; Ctrl+Shift+T abre una pestaña en la misma carpeta.
@@ -136,6 +136,9 @@ fi
 echo "⚙️ [2/4] Preparando directorios de configuración..."
 run_as_user mkdir -p "$USER_HOME/.config/kitty"
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+WORKSPACE_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+KITTY_DOTFILES_DIR="$WORKSPACE_ROOT/Kitty"
 KITTY_DIR="$USER_HOME/.config/kitty"
 STAMP=$(date +%Y%m%d-%H%M%S)
 
@@ -157,116 +160,22 @@ write_config() {
     rm -f "$tmp"
 }
 
-# 3. Generar kitty.conf y el tema de colores
-echo "🎨 [3/4] Generando configuración de Kitty..."
-write_config "$KITTY_DIR/kitty.conf" <<'EOF'
-# =============================================================================
-# KITTY - DEBIAN 13 TRIXIE (KDE PLASMA 6 WAYLAND)
-# Colores en current-theme.conf (incluido al final)
-# =============================================================================
+write_repo_config() {
+    local src="$1" dest="$2"
+    write_config "$dest" < "$src"
+}
 
-# --- Fuente (JetBrainsMono Nerd Font Mono, con ligaduras) ---
-font_family      family="JetBrainsMono Nerd Font Mono"
-bold_font        auto
-italic_font      auto
-bold_italic_font auto
-disable_ligatures never
+# 3. Desplegar kitty.conf y temas desde Kitty/
+echo "🎨 [3/4] Desplegando configuración de Kitty..."
+if [ ! -d "$KITTY_DOTFILES_DIR" ]; then
+    echo "❌ Error: no se encontraron los archivos de Kitty en $KITTY_DOTFILES_DIR"
+    exit 1
+fi
 
-# --- Transparencia y desenfoque (Wayland / KWin) ---
-background_opacity   0.75
-background_blur      50
-linux_display_server auto
-
-# --- Ventana ---
-hide_window_decorations no
-confirm_os_window_close 0
-remember_window_size    no
-initial_window_width    120c
-initial_window_height   32c
-
-# --- Cursor ---
-cursor_trail 1
-
-# --- Pestañas ---
-tab_bar_edge  top
-tab_bar_style fade
-
-# --- Portapapeles y ratón ---
-copy_on_select no
-map ctrl+shift+c copy_to_clipboard
-map ctrl+shift+v paste_from_clipboard
-mouse_map right press ungrabbed paste_from_clipboard
-
-# --- Historial (scrollback) ---
-scrollback_lines              10000
-scrollback_pager_history_size 20
-
-# --- Integración con la shell (bash/zsh; es el valor por defecto de Kitty) ---
-# Saltar entre prompts, ver la salida del último comando y abrir pestañas en
-# la misma carpeta.
-shell_integration enabled
-
-# --- Campana ---
-enable_audio_bell yes
-linux_bell_theme  __custom
-
-# --- Pestañas: atajos ---
-map ctrl+shift+t     new_tab_with_cwd
-map ctrl+shift+q     close_tab
-map ctrl+shift+right next_tab
-map ctrl+shift+left  previous_tab
-map alt+1 goto_tab 1
-map alt+2 goto_tab 2
-map alt+3 goto_tab 3
-map alt+4 goto_tab 4
-map alt+5 goto_tab 5
-
-# --- Tamaño de letra ---
-map ctrl+equal       change_font_size all +1.0
-map ctrl+plus        change_font_size all +1.0
-map ctrl+kp_add      change_font_size all +1.0
-map ctrl+minus       change_font_size all -1.0
-map ctrl+kp_subtract change_font_size all -1.0
-map ctrl+0           change_font_size all 0
-
-# --- Recargar configuración en vivo ---
-map ctrl+shift+f5 load_config_file
-
-# --- Tema de colores ---
-include current-theme.conf
-EOF
-
-write_config "$KITTY_DIR/current-theme.conf" <<'EOF'
-background            #1e1c44
-foreground            #f8dbc0
-cursor                #eebf37
-selection_background  #6f6a4e
-color0                #050404
-color8                #4e7bbf
-color1                #bc0013
-color9                #fc5e59
-color2                #49b117
-color10               #9dff6e
-color3                #e6741d
-color11               #efc11a
-color4                #0f49c6
-color12               #1896c6
-color5                #665992
-color13               #9a5952
-color6                #6fa497
-color14               #c8f9f3
-color7                #f8dbc0
-color15               #f5f4fb
-selection_foreground #1e1c44
-
-# START_AUTOGENERATED_TAB_STYLE
-# Feel free to update these colors manually and remove these comments.
-active_tab_foreground   #eeeeee
-active_tab_background   #6f6a4e
-inactive_tab_foreground #f8dbc0
-inactive_tab_background #181636
-# END_AUTOGENERATED_TAB_STYLE
-EOF
+write_repo_config "$KITTY_DOTFILES_DIR/kitty.conf" "$KITTY_DIR/kitty.conf"
+write_repo_config "$KITTY_DOTFILES_DIR/current-theme.conf" "$KITTY_DIR/current-theme.conf"
+write_repo_config "$KITTY_DOTFILES_DIR/no-preference-theme.auto.conf" "$KITTY_DIR/no-preference-theme.auto.conf"
+write_repo_config "$KITTY_DOTFILES_DIR/Tomorrow Night Eighties.conf" "$KITTY_DIR/Tomorrow Night Eighties.conf"
 
 # Recargar configuración en vivo en instancias abiertas de Kitty
 pkill -USR1 -u "$REAL_USER" kitty 2>/dev/null || true
@@ -305,7 +214,7 @@ run_as_user chmod +x "$SERVICEMENUS_DIR/open-in-kitty.desktop" 2>/dev/null || tr
 
 echo "==========================================================="
 echo "✅ Kitty se ha configurado exitosamente para KDE Plasma 6."
-echo "   • Tema propio con opacidad 75% y blur 50."
+echo "   • Tema Tomorrow Night Eighties con opacidad 75% y blur 50."
 echo "   • Fuente: JetBrainsMono Nerd Font Mono (ligaduras activas)."
 echo "   • Atajo global: Ctrl+Alt+T asignado en KDE."
 echo "   • Menú Dolphin: 'Abrir en Kitty' disponible en clic derecho."

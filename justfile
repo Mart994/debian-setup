@@ -114,7 +114,7 @@ shell:
 shell-status:
     ./Setup/shell.sh --status
 
-# Replicación del entorno Zsh (Powerline prompt, syntax highlighting, autosuggestions, FZF, Zoxide)
+# Replicación del entorno Zsh (Oh My Zsh, Powerlevel10k, syntax highlighting, autosuggestions, FZF, Zoxide)
 zsh:
     ./Setup/zsh-setup.sh
 

@@ -46,11 +46,11 @@ Se instalan alternativas modernas a comandos clásicos y utilidades base:
 - `btop` (monitor de recursos del sistema)
 - `curl`, `git` y `jq` (herramientas de red y JSON)
 
-Si deseas usar **Zsh** en lugar de Bash, `just zsh` configura `~/.zshrc` con tema Powerline, resaltado de sintaxis y autosugerencias (y `just zsh-default` lo fija como shell predeterminada). Solo instala Zsh y sus plugins: las herramientas (`fzf`, `zoxide`, `eza`, `bat`...) vienen de `just shell`, y el `.zshrc` las usa si están instaladas.
+Si deseas usar **Zsh** en lugar de Bash, `just zsh` instala **Oh My Zsh**, **Powerlevel10k**, el resaltado de sintaxis y las autosugerencias desde GitHub, y despliega los dot files de `ZSH/` en `~` (`.zshrc`, `.zsh_aliases`, `.p10k.zsh`), además de configurar `~/.zshrc.d` (`just zsh-default` lo fija como shell predeterminada). Las herramientas (`fzf`, `zoxide`, `eza`, `bat`...) vienen de `just shell`, y el `.zshrc` las usa si están instaladas.
 
 ### Kitty Terminal Acelerada por GPU
 Configura Kitty con:
-- Tema de colores propio (`~/.config/kitty/current-theme.conf`) y JetBrainsMono Nerd Font Mono con ligaduras.
+- Configuración desplegada desde `Kitty/`, con tema Tomorrow Night Eighties (`~/.config/kitty/current-theme.conf`) y JetBrainsMono Nerd Font Mono con ligaduras.
 - Opacidad al 75% con desenfoque de fondo (*blur 50*), pestañas estilo *fade* y clic derecho para pegar.
 - Historial de 10000 líneas, `Ctrl+Shift+T` (pestaña en la misma carpeta), `Alt+1..5` y `Ctrl +/-/0` (tamaño de letra).
 - Si ya tenías configuración distinta, se guarda como `kitty.conf.bak.FECHA`.
